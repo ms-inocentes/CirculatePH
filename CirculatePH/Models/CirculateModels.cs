@@ -6,89 +6,143 @@ namespace CirculatePH.Models
 {
     public enum UserRole
     {
-        Patient,
-        Donor,
+        User,
         BloodBank,
-        Moderator
+        Admin
+    }
+
+    public class SignUpViewModel
+    {
+        public UserRole Role { get; set; } = UserRole.User;
+
+        [Required(ErrorMessage = "This field is required.")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string EmailAddress { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        [DataType(DataType.Password)]
+        [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        public string ContactNumber { get; set; } = string.Empty;
+
+        // Basic Information Fields
+        [DataType(DataType.Date)]
+        public DateTime? BirthDate { get; set; }
+        public string Location { get; set; } = string.Empty;
+        public string BloodType { get; set; } = string.Empty;
+        public string? ProfilePictureFileName { get; set; }
+
+        // Blood Bank Fields
+        public string Classification { get; set; } = string.Empty; // Hospital, Public blood bank, Private blood bank, Mobile
+        public string Address { get; set; } = string.Empty;
+        public string? LogoFileName { get; set; }
     }
 
     public class BloodRequest
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Patient name is required.")]
+        [Required(ErrorMessage = "This field is required.")]
         public string PatientName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Birth date is required.")]
+        [Required(ErrorMessage = "This field is required.")]
         [DataType(DataType.Date)]
-        public DateTime BirthDate { get; set; } = new DateTime(2005, 1, 1);
+        public DateTime? BirthDate { get; set; }
 
-        // Auto-computed age from BirthDate
+        // Auto-computed age
         public int Age
         {
             get
             {
+                if (!BirthDate.HasValue) return 0;
                 var today = DateTime.Today;
-                var age = today.Year - BirthDate.Year;
-                if (BirthDate.Date > today.AddYears(-age)) age--;
+                var age = today.Year - BirthDate.Value.Year;
+                if (BirthDate.Value.Date > today.AddYears(-age)) age--;
                 return age;
             }
         }
 
-        [Required(ErrorMessage = "Blood type is required.")]
+        [Required(ErrorMessage = "This field is required.")]
         public string BloodType { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Location is required.")]
+        [Required(ErrorMessage = "This field is required.")]
+        [Range(1, 20, ErrorMessage = "Enter a valid number of units (1–20).")]
+        public int UnitsNeeded { get; set; } = 1;
+
+        [Required(ErrorMessage = "This field is required.")]
         public string Location { get; set; } = string.Empty;
 
-        public string RequestFor { get; set; } = "For Myself"; // "For Myself" or "For Someone Else"
-        public bool IsEmergency { get; set; }
-        public string? MedicalCertFileName { get; set; } // Simulated clear scan upload
+        public string RequestFor { get; set; } = string.Empty; // "For Myself" or "For Someone Else"
+        public string Urgency { get; set; } = string.Empty;    // "Emergency", "Within 24 h", "Scheduled"
+        public bool IsEmergency => Urgency == "Emergency";
 
-        // "Verified by Hospital", "Pending Verification", or "Pending Admin Approval"
-        public string VerificationTag { get; set; } = "Pending Admin Approval";
+        public string? MedicalCertFileName { get; set; }
+        public string? ContactNumber { get; set; }
+
+        // Status & Verification
+        public string VerificationTag { get; set; } = "Pending";
+        public string Status { get; set; } = "Active"; // "Active", "Matched", "Declined", "Past"
+        public string? MatchedBloodBank { get; set; }
+        public string? DeclineReason { get; set; }
         public bool IsPublished { get; set; }
-        public double DistanceKm { get; set; } = 3.2; // Radius check (starts at 5km)
+        public int AlertedBanksCount { get; set; } = 0;
+
+        public double? DistanceFromUserKm { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 
     public class DonorProfile
     {
-        public string FullName { get; set; } = "Juan Dela Cruz";
+        public string FullName { get; set; } = string.Empty;
+        public string EmailAddress { get; set; } = string.Empty;
+        public string ContactNumber { get; set; } = string.Empty;
+        public string? ProfilePictureFileName { get; set; }
 
         [DataType(DataType.Date)]
-        public DateTime BirthDate { get; set; } = new DateTime(2005, 1, 1);
+        public DateTime? BirthDate { get; set; }
 
-        // Auto-computed age from BirthDate
+        // Auto-computed age
         public int Age
         {
             get
             {
+                if (!BirthDate.HasValue) return 0;
                 var today = DateTime.Today;
-                var age = today.Year - BirthDate.Year;
-                if (BirthDate.Date > today.AddYears(-age)) age--;
+                var age = today.Year - BirthDate.Value.Year;
+                if (BirthDate.Value.Date > today.AddYears(-age)) age--;
                 return age;
             }
         }
 
-        public double WeightKg { get; set; } = 60;
-        public string BloodType { get; set; } = "O+";
-        public DateTime? LastDonationDate { get; set; } = DateTime.Now.AddMonths(-4);
-        public bool HasRecentTattooOrPiercing { get; set; } = false;
-        public bool HasRecentIllness { get; set; } = false;
-        public bool IsAnonymous { get; set; } = false;
+        public string Location { get; set; } = string.Empty;
+        public string BloodType { get; set; } = string.Empty;
 
-        // Automated Eligibility Check
+        // Filled out on the user's first click of "I Want to Donate", then saved
+        public bool HasCompletedDonorScreening { get; set; } = false;
+        public double? WeightKg { get; set; }
+        public DateTime? LastDonationDate { get; set; }
+        public bool HasRecentTattooOrPiercing { get; set; }
+        public bool HasRecentIllness { get; set; }
+        public bool IsAnonymous { get; set; }
+        public string MedicalNotes { get; set; } = string.Empty;
+
         public (bool IsEligible, List<string> Reasons) CheckEligibility()
         {
             var reasons = new List<string>();
 
-            if (Age < 16 || Age > 65)
+            if (!BirthDate.HasValue)
+                reasons.Add("Birth date is required.");
+            else if (Age < 16 || Age > 65)
                 reasons.Add("Age must be between 16 and 65 years old.");
             else if (Age < 18)
-                reasons.Add("Note: Minors (16-17) require parental consent.");
+                reasons.Add("Note: Minors (16–17) require parental consent.");
 
-            if (WeightKg < 50)
+            if (!WeightKg.HasValue || WeightKg.Value < 50)
                 reasons.Add("Weight must be at least 50 kg.");
 
             if (LastDonationDate.HasValue && LastDonationDate.Value > DateTime.Now.AddMonths(-3))
@@ -100,7 +154,8 @@ namespace CirculatePH.Models
             if (HasRecentIllness)
                 reasons.Add("Must be fully recovered from recent illness (cold, flu, fever, infection).");
 
-            bool hardBlock = Age < 16 || Age > 65 || WeightKg < 50 ||
+            bool hardBlock = !BirthDate.HasValue || Age < 16 || Age > 65 ||
+                             !WeightKg.HasValue || WeightKg.Value < 50 ||
                              (LastDonationDate.HasValue && LastDonationDate.Value > DateTime.Now.AddMonths(-3)) ||
                              HasRecentTattooOrPiercing || HasRecentIllness;
 
@@ -108,14 +163,67 @@ namespace CirculatePH.Models
         }
     }
 
+    public class InventoryItem
+    {
+        public string BloodType { get; set; } = string.Empty;
+        public int Units { get; set; }
+
+        // Color-coded status rules for Dashboard & Requests tab
+        public string Status => Units <= 3 ? "Critical" : (Units <= 6 ? "Low" : "OK");
+        public string BadgeClass => Units <= 3 ? "badge-critical" : (Units <= 6 ? "badge-low" : "badge-ok");
+    }
+
     public class BloodBankCenter
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public string Classification { get; set; } = string.Empty; // Hospital, Public, Private
-        public string Location { get; set; } = string.Empty;
-        public double DistanceKm { get; set; }
+        public string Classification { get; set; } = string.Empty; // Hospital, Public blood bank, Private blood bank, Mobile
+        public string Address { get; set; } = string.Empty;
+        public string Hotline { get; set; } = string.Empty;
+        public string EmailAddress { get; set; } = string.Empty;
+        public string? LogoFileName { get; set; }
+
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double? DistanceFromUserKm { get; set; }
+
         public bool IsVerified { get; set; }
-        public string AvailableTypes { get; set; } = string.Empty;
+        public bool IsInPhList { get; set; } = true;
+        public string OperatingStatus { get; set; } = "Open today";
+
+        public List<InventoryItem> Inventory { get; set; } = new List<InventoryItem>();
+
+        public static double CalculateDistanceKm(double lat1, double lon1, double lat2, double lon2)
+        {
+            const double R = 6371.0;
+            double dLat = (lat2 - lat1) * Math.PI / 180.0;
+            double dLon = (lon2 - lon1) * Math.PI / 180.0;
+
+            double a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                       Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                       Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+            double c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return Math.Round(R * c, 1);
+        }
+    }
+
+    public class DonorAppointment
+    {
+        public int Id { get; set; }
+        public string DonorName { get; set; } = string.Empty;
+        public string BloodType { get; set; } = string.Empty;
+        public string TimeSlot { get; set; } = string.Empty;
+        public string Status { get; set; } = "Eligible"; // Eligible, Screening, Completed
+        public bool IsAnonymous { get; set; }
+        public DateTime Date { get; set; } = DateTime.Today;
+        public string BloodBankName { get; set; } = string.Empty;
+    }
+
+    public class DonationHistoryItem
+    {
+        public string BloodBankName { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public string Status { get; set; } = "Completed";
     }
 }
