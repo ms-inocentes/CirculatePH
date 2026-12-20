@@ -1,0 +1,62 @@
+@model bool
+@{
+    // Model = true when the user has already saved a location.
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var idleLabel = Model ? "Update Location" : "Use My Location";
+}
+
+<div class="location-prompt">
+    <div>
+        <strong>@(Model ? "Your location is saved" : "Find blood banks near you")</strong>
+        <div class="bank-meta">
+            @(Model ? "Showing blood banks within 5 km. Update it if you have moved." : "Share your location to see blood banks within 5 km of you.")
+        </div>
+        @if (TempData["LocationError"] is string locationError)
+        {
+            <div class="text-danger">@locationError</div>
+        }
+        <div class="text-danger" id="locationError" hidden></div>
+    </div>
+
+    <form asp-controller="Profile" asp-action="SaveLocation" method="post" id="locationForm">
+        <input type="hidden" name="latitude" id="locationLat" />
+        <input type="hidden" name="longitude" id="locationLng" />
+        <input type="hidden" name="returnUrl" value="@returnUrl" />
+        <button type="button" class="btn btn-outline-red btn-sm" id="locationBtn">@idleLabel</button>
+    </form>
+</div>
+
+<script>
+    (function () {
+        var button = document.getElementById('locationBtn');
+        var errorBox = document.getElementById('locationError');
+        if (!button) return;
+
+        function fail(message) {
+            errorBox.textContent = message;
+            errorBox.hidden = false;
+            button.disabled = false;
+            button.textContent = '@idleLabel';
+        }
+
+        button.addEventListener('click', function () {
+            errorBox.hidden = true;
+
+            if (!navigator.geolocation) {
+                fail('Your browser does not support location sharing.');
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Finding you...';
+
+            navigator.geolocation.getCurrentPosition(function (position) {
+                document.getElementById('locationLat').value = position.coords.latitude;
+                document.getElementById('locationLng').value = position.coords.longitude;
+                document.getElementById('locationForm').submit();
+            }, function () {
+                fail('We could not get your location. Make sure location access is allowed for this site.');
+            }, { timeout: 10000 });
+        });
+    })();
+</script>

@@ -1,0 +1,30 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="page-title">Admin Dashboard</h1>
+<p class="page-sub">An overview of CirculatePH.</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-4">
+        <div class="card-plain">
+            <div class="bank-meta mb-1">Donors and requesters</div>
+            <strong>@Model.DonorCount</strong>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card-plain">
+            <div class="bank-meta mb-1">Blood banks</div>
+            <strong>@Model.BloodBankCount</strong>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card-plain">
+            <div class="bank-meta mb-1">Waiting for verification</div>
+            <strong>@Model.PendingBloodBankCount</strong>
+        </div>
+    </div>
+</div>
+
+<div class="empty-state">Verifying blood banks and requests is coming in a later update.</div>
