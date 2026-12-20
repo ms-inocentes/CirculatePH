@@ -1,0 +1,53 @@
+@model List<BloodRequest>
+@{
+    ViewData["Title"] = "My Requests";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div>
+        <h1 class="page-title">My Requests</h1>
+        <p class="page-sub">Blood requests you have sent and where they stand.</p>
+    </div>
+    <a class="btn btn-red" asp-action="Create">New Request</a>
+</div>
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-ok" role="alert">@message</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <p class="mb-2">No requests yet.</p>
+        <a class="btn btn-outline-red btn-sm" asp-action="Create">Request blood</a>
+    </div>
+}
+else
+{
+    foreach (var r in Model)
+    {
+        var unitLabel = r.UnitsNeeded == 1 ? "unit" : "units";
+        <div class="request-row">
+            <div class="request-main">
+                <span class="request-blood">@r.BloodType</span>
+                <div>
+                    <p class="request-title">@r.PatientName</p>
+                    <div class="bank-meta">
+                        @r.UnitsNeeded @unitLabel &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")
+                    </div>
+                    <div class="bank-meta">
+                        Verification: @r.VerificationTag &middot; Sent to @r.AlertedBanksCount blood banks
+                    </div>
+                </div>
+            </div>
+            <div class="text-end">
+                @if (r.IsEmergency)
+                {
+                    <span class="pill pill-danger mb-1">Emergency</span>
+                }
+                <div><span class="badge-status status-@r.Status.ToLowerInvariant()">@r.Status</span></div>
+            </div>
+        </div>
+    }
+}
