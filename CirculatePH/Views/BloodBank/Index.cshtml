@@ -1,0 +1,39 @@
+@model BloodBankCenter
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h1 class="page-title">Blood Bank Dashboard</h1>
+<p class="page-sub">Manage your stock and respond to blood requests.</p>
+
+@if (Model == null)
+{
+    <div class="empty-state">We couldn't find a blood bank linked to your account.</div>
+}
+else
+{
+    <div class="card-plain mb-3">
+        @if (!string.IsNullOrEmpty(Model.LogoFileName))
+        {
+            <img class="bank-logo bank-logo-lg mb-2" src="~/uploads/logos/@Model.LogoFileName" alt="" />
+        }
+        <p class="bank-name">
+            @Model.Name
+            @if (Model.IsVerified)
+            {
+                <span class="pill pill-ok ms-1">Verified</span>
+            }
+            else
+            {
+                <span class="pill pill-warn ms-1">Pending verification</span>
+            }
+        </p>
+        <div class="bank-meta">@Model.Classification &middot; @Model.Address</div>
+        @if (!Model.IsVerified)
+        {
+            <p class="bank-meta mt-2 mb-0">Donors can't see your blood bank until an admin verifies it.</p>
+        }
+    </div>
+
+    <div class="empty-state">Stock management and incoming blood requests are coming in the next update.</div>
+}

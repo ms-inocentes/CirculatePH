@@ -3,8 +3,13 @@
     ViewData["Title"] = "Home";
 }
 
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-ok" role="alert">@message</div>
+}
+
 <section class="hero">
-    <p class="eyebrow">Welcome back</p>
+    <p class="eyebrow">Welcome Back</p>
     <h1>Hi, @Model.FirstName</h1>
     <p>Request blood for yourself or someone you care about, or help someone in need by donating.</p>
     <div class="d-flex flex-wrap gap-2">
@@ -29,8 +34,8 @@
 </div>
 
 <div class="section-head">
-    <h2>Recent requests</h2>
-    <a asp-controller="Requests" asp-action="Index">View all</a>
+    <h2>Recent Requests</h2>
+    <a asp-controller="Requests" asp-action="Index">View All</a>
 </div>
 
 @if (!Model.RecentRequests.Any())
@@ -55,9 +60,16 @@ else
 }
 
 <div class="section-head">
-    <h2>Blood banks near you</h2>
+    <h2>Blood Banks Near You</h2>
     <a asp-controller="Donate" asp-action="Index">Donate</a>
 </div>
+
+<partial name="_LocationPrompt" model="Model.HasLocation" />
+
+@if (Model.NoneInRadius)
+{
+    <div class="alert alert-low" role="status">No verified blood banks are within 5 km of you. Here are the nearest ones.</div>
+}
 
 @foreach (var bank in Model.Banks)
 {

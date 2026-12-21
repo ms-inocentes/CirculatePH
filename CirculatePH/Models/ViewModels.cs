@@ -9,17 +9,35 @@ namespace CirculatePH.Models
         public static readonly string[] All = { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" };
     }
 
-    public static class DonorProfileExtensions
+    public class LoginViewModel
     {
-        // "Alex Reyes" -> "AR"
-        public static string Initials(this DonorProfile donor)
-        {
-            var parts = (donor.FullName ?? string.Empty)
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (parts.Length == 0) return "?";
-            if (parts.Length == 1) return parts[0][..1].ToUpperInvariant();
-            return (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
-        }
+        [Required(ErrorMessage = "This field is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string EmailAddress { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
+
+        public string? ReturnUrl { get; set; }
+    }
+
+    public class ProfilePageViewModel
+    {
+        public ProfileForm Form { get; set; } = new ProfileForm();
+        public string EmailAddress { get; set; } = string.Empty;
+        public int Age { get; set; }
+        public bool HasLocation { get; set; }
+        public List<DonationHistoryItem> History { get; set; } = new List<DonationHistoryItem>();
+    }
+
+    public class AdminDashboardViewModel
+    {
+        public int DonorCount { get; set; }
+        public int BloodBankCount { get; set; }
+        public int PendingBloodBankCount { get; set; }
     }
 
     public class HomeViewModel
@@ -30,6 +48,11 @@ namespace CirculatePH.Models
         public List<BloodRequest> RecentRequests { get; set; } = new List<BloodRequest>();
         public int ActiveRequestCount { get; set; }
         public List<BloodBankCenter> Banks { get; set; } = new List<BloodBankCenter>();
+
+        // Location-based list: HasLocation is false until the user shares their location;
+        // NoneInRadius means nothing is within 5 km, so the nearest banks are shown instead.
+        public bool HasLocation { get; set; }
+        public bool NoneInRadius { get; set; }
 
         public string FirstName
         {
@@ -67,6 +90,10 @@ namespace CirculatePH.Models
         [Required(ErrorMessage = "This field is required.")]
         public string Urgency { get; set; } = "Within 24 h";
 
+        // Required for scheduled requests; otherwise filled in from the urgency.
+        [DataType(DataType.Date)]
+        public DateTime? NeededBy { get; set; }
+
         [Required(ErrorMessage = "This field is required.")]
         public string ContactNumber { get; set; } = string.Empty;
     }
@@ -94,6 +121,8 @@ namespace CirculatePH.Models
         public bool IsEligible { get; set; }
         public List<string> Reasons { get; set; } = new List<string>();
         public List<BloodBankCenter> Banks { get; set; } = new List<BloodBankCenter>();
+        public bool HasLocation { get; set; }
+        public bool NoneInRadius { get; set; }
     }
 
     public class ProfileForm
