@@ -2,15 +2,21 @@
 
 <div class="bank-card">
     <div class="bank-card-top">
-        <div>
-            <p class="bank-name">
-                @Model.Name
-                @if (Model.IsVerified)
-                {
-                    <span class="pill pill-ok ms-1">Verified</span>
-                }
-            </p>
-            <div class="bank-meta">@Model.Classification &middot; @Model.Address</div>
+        <div class="bank-card-id">
+            @if (!string.IsNullOrEmpty(Model.LogoFileName))
+            {
+                <img class="bank-logo" src="~/uploads/logos/@Model.LogoFileName" alt="" />
+            }
+            <div>
+                <p class="bank-name">
+                    @Model.Name
+                    @if (Model.IsVerified)
+                    {
+                        <span class="pill pill-ok ms-1">Verified</span>
+                    }
+                </p>
+                <div class="bank-meta">@Model.Classification &middot; @Model.Address</div>
+            </div>
         </div>
         @if (Model.DistanceFromUserKm.HasValue)
         {

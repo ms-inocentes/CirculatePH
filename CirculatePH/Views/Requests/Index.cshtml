@@ -20,7 +20,7 @@
 {
     <div class="empty-state">
         <p class="mb-2">No requests yet.</p>
-        <a class="btn btn-outline-red btn-sm" asp-action="Create">Request blood</a>
+        <a class="btn btn-outline-red btn-sm" asp-action="Create">Request Blood</a>
     </div>
 }
 else
@@ -36,9 +36,17 @@ else
                     <div class="bank-meta">
                         @r.UnitsNeeded @unitLabel &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")
                     </div>
+                    @if (r.NeededBy.HasValue)
+                    {
+                        <div class="bank-meta">Needed by @r.NeededBy.Value.ToString("MMM d, yyyy")</div>
+                    }
                     <div class="bank-meta">
                         Verification: @r.VerificationTag &middot; Sent to @r.AlertedBanksCount blood banks
                     </div>
+                    @if (r.Status == "Declined" && !string.IsNullOrWhiteSpace(r.DeclineReason))
+                    {
+                        <div class="bank-meta decline-reason">Declined: @r.DeclineReason</div>
+                    }
                 </div>
             </div>
             <div class="text-end">

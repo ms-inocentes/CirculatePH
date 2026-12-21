@@ -1,7 +1,6 @@
-@model ProfileForm
+@model ProfilePageViewModel
 @{
     ViewData["Title"] = "Profile";
-    var donor = AppData.CurrentDonor;
 }
 
 <h1 class="page-title">Profile</h1>
@@ -12,58 +11,64 @@
     <div class="alert alert-ok" role="alert">@message</div>
 }
 
+<partial name="_LocationPrompt" model="Model.HasLocation" />
+
 <form asp-action="Index" method="post" class="form-card">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="row g-3">
         <div class="col-12">
-            <label asp-for="FullName" class="form-label">Full name</label>
-            <input asp-for="FullName" class="form-control" />
-            <span asp-validation-for="FullName" class="text-danger"></span>
+            <label asp-for="Form.FullName" class="form-label">Full name</label>
+            <input asp-for="Form.FullName" class="form-control" />
+            <span asp-validation-for="Form.FullName" class="text-danger"></span>
         </div>
         <div class="col-12">
             <label class="form-label">Email</label>
-            <input class="form-control" value="@donor.EmailAddress" disabled />
+            <input class="form-control" value="@Model.EmailAddress" disabled />
         </div>
         <div class="col-sm-6">
-            <label asp-for="ContactNumber" class="form-label">Contact number</label>
-            <input asp-for="ContactNumber" type="tel" class="form-control" />
-            <span asp-validation-for="ContactNumber" class="text-danger"></span>
+            <label asp-for="Form.ContactNumber" class="form-label">Contact number</label>
+            <input asp-for="Form.ContactNumber" type="tel" class="form-control" />
+            <span asp-validation-for="Form.ContactNumber" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="BirthDate" class="form-label">Birth date</label>
-            <input asp-for="BirthDate" class="form-control" />
-            <span asp-validation-for="BirthDate" class="text-danger"></span>
+            <label asp-for="Form.BirthDate" class="form-label">Birth date</label>
+            <input asp-for="Form.BirthDate" class="form-control" />
+            <span asp-validation-for="Form.BirthDate" class="text-danger"></span>
+            @if (Model.Age > 0)
+            {
+                <div class="form-hint">Age: @Model.Age</div>
+            }
         </div>
         <div class="col-sm-6">
-            <label asp-for="Location" class="form-label">Location</label>
-            <input asp-for="Location" class="form-control" />
+            <label asp-for="Form.Location" class="form-label">Location</label>
+            <input asp-for="Form.Location" class="form-control" />
         </div>
         <div class="col-sm-6">
-            <label asp-for="BloodType" class="form-label">Blood type</label>
-            <select asp-for="BloodType" class="form-select">
+            <label asp-for="Form.BloodType" class="form-label">Blood type</label>
+            <select asp-for="Form.BloodType" class="form-select">
                 <option value="">Select blood type</option>
                 @foreach (var type in BloodTypes.All)
                 {
                     <option value="@type">@type</option>
                 }
             </select>
-            <span asp-validation-for="BloodType" class="text-danger"></span>
+            <span asp-validation-for="Form.BloodType" class="text-danger"></span>
         </div>
     </div>
-    <button type="submit" class="btn btn-red mt-4">Save changes</button>
+    <button type="submit" class="btn btn-red mt-4">Save Changes</button>
 </form>
 
 <div class="section-head">
     <h2>Donation history</h2>
 </div>
 
-@if (!AppData.DonationHistory.Any())
+@if (!Model.History.Any())
 {
     <div class="empty-state">No donations recorded yet.</div>
 }
 else
 {
-    foreach (var item in AppData.DonationHistory.OrderByDescending(h => h.Date))
+    foreach (var item in Model.History)
     {
         <div class="request-row">
             <div>

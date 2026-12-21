@@ -1,0 +1,132 @@
+@model SignUpViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+}
+
+<div class="auth-card auth-card-wide">
+    <h1 class="page-title">Create Your Account</h1>
+    <p class="page-sub">Sign up as a donor or requester, or register your blood bank.</p>
+
+    <form asp-action="Register" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="role-toggle mb-3">
+            <label class="role-option">
+                <input type="radio" id="role-user" name="Role" value="User" checked="@(Model.Role != UserRole.BloodBank)" />
+                <span>Donor / Requester</span>
+            </label>
+            <label class="role-option">
+                <input type="radio" id="role-bank" name="Role" value="BloodBank" checked="@(Model.Role == UserRole.BloodBank)" />
+                <span>Blood Bank</span>
+            </label>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="FullName" class="form-label" id="nameLabel">Full name</label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="EmailAddress" class="form-label">Email address</label>
+                <input asp-for="EmailAddress" class="form-control" autocomplete="username" />
+                <span asp-validation-for="EmailAddress" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="ContactNumber" class="form-label" id="contactLabel">Contact number</label>
+                <input asp-for="ContactNumber" type="tel" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="ContactNumber" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+            <div class="col-12 form-hint">At least 8 characters, including a number.</div>
+        </div>
+
+        <div id="donorFields" class="row g-3 mt-0">
+            <div class="col-sm-6">
+                <label asp-for="BirthDate" class="form-label">Birth date</label>
+                <input asp-for="BirthDate" class="form-control" />
+                <span asp-validation-for="BirthDate" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="BloodType" class="form-label">Blood type</label>
+                <select asp-for="BloodType" class="form-select">
+                    <option value="">Select blood type</option>
+                    @foreach (var type in BloodTypes.All)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+                <span asp-validation-for="BloodType" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Location" class="form-label">Location (city or barangay)</label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div id="bankFields" class="row g-3 mt-0" hidden>
+            <div class="col-12">
+                <label asp-for="Classification" class="form-label">Type of blood bank</label>
+                <select asp-for="Classification" class="form-select">
+                    <option value="">Select type</option>
+                    <option value="Hospital">Hospital</option>
+                    <option value="Public Blood Bank">Public blood bank</option>
+                    <option value="Private Blood Bank">Private blood bank</option>
+                    <option value="Mobile">Mobile</option>
+                </select>
+                <span asp-validation-for="Classification" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Address" class="form-label">Address</label>
+                <input asp-for="Address" class="form-control" autocomplete="street-address" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Logo" class="form-label">Logo (optional, PNG, JPG or WebP, up to 2 MB)</label>
+                <input asp-for="Logo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" />
+                <span asp-validation-for="Logo" class="text-danger"></span>
+            </div>
+            <div class="col-12 form-hint">New blood banks are shown to donors once an admin verifies them.</div>
+        </div>
+
+        <button type="submit" class="btn btn-red w-100 mt-4">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a asp-action="Login">Log in</a></p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var donor = document.getElementById('donorFields');
+            var bank = document.getElementById('bankFields');
+            var nameLabel = document.getElementById('nameLabel');
+            var contactLabel = document.getElementById('contactLabel');
+
+            function sync() {
+                var checked = document.querySelector('input[name="Role"]:checked');
+                var isBank = checked && checked.value === 'BloodBank';
+                donor.hidden = isBank;
+                bank.hidden = !isBank;
+                nameLabel.textContent = isBank ? 'Blood bank name' : 'Full name';
+                contactLabel.textContent = isBank ? 'Hotline number' : 'Contact number';
+            }
+
+            document.querySelectorAll('input[name="Role"]').forEach(function (radio) {
+                radio.addEventListener('change', sync);
+            });
+            sync();
+        })();
+    </script>
+}

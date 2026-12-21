@@ -42,7 +42,7 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-red">Check my eligibility</button>
+            <button type="submit" class="btn btn-red">Check My Eligibility</button>
             @if (Model.Donor.HasCompletedDonorScreening)
             {
                 <a class="btn btn-outline-red" asp-action="Index">Cancel</a>
@@ -78,14 +78,22 @@ else
                 }
             </ul>
         }
-        <a class="btn btn-outline-red btn-sm mt-3" asp-action="Index" asp-route-edit="true">Update my answers</a>
+        <a class="btn btn-outline-red btn-sm mt-3" asp-action="Index" asp-route-edit="true">Update My Answers</a>
     </div>
 
     @if (Model.IsEligible)
     {
         <div class="section-head">
-            <h2>Blood banks near you</h2>
+            <h2>Blood Banks Near You</h2>
         </div>
+
+        <partial name="_LocationPrompt" model="Model.HasLocation" />
+
+        @if (Model.NoneInRadius)
+        {
+            <div class="alert alert-low" role="status">No verified blood banks are within 5 km of you. Here are the nearest ones.</div>
+        }
+
         @foreach (var bank in Model.Banks)
         {
             <partial name="_BankCard" model="bank" />

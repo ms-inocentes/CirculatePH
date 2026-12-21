@@ -1,47 +1,78 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using CirculatePH.Data;
 using CirculatePH.Models;
 
 namespace CirculatePH.Controllers;
 
+[Authorize(Roles = "User")]
 public class RequestsController : Controller
 {
-    public IActionResult Index()
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AppDbContext _db;
+
+    public RequestsController(UserManager<ApplicationUser> userManager, AppDbContext db)
     {
-        var requests = AppData.Requests.OrderByDescending(r => r.CreatedAt).ToList();
+        _userManager = userManager;
+        _db = db;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var requests = await _db.BloodRequests.AsNoTracking()
+            .Where(r => r.RequesterId == user.Id)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync();
+
         return View(requests);
     }
 
     [HttpGet]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        var donor = AppData.CurrentDonor;
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
         return View(new NewRequestForm
         {
-            PatientName = donor.FullName,
-            BirthDate = donor.BirthDate,
-            BloodType = donor.BloodType,
-            Location = donor.Location,
-            ContactNumber = donor.ContactNumber
+            PatientName = user.FullName,
+            BirthDate = user.BirthDate,
+            BloodType = user.BloodType,
+            Location = user.Location,
+            ContactNumber = user.ContactNumber
         });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(NewRequestForm form)
+    public async Task<IActionResult> Create(NewRequestForm form)
     {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
         if (form.BirthDate.HasValue && form.BirthDate.Value.Date > DateTime.Today)
             ModelState.AddModelError(nameof(form.BirthDate), "Birth date cannot be in the future.");
 
         if (!string.IsNullOrEmpty(form.BloodType) && !BloodTypes.All.Contains(form.BloodType))
             ModelState.AddModelError(nameof(form.BloodType), "Choose a valid blood type.");
 
+        if (form.Urgency == "Scheduled" && !form.NeededBy.HasValue)
+            ModelState.AddModelError(nameof(form.NeededBy), "Choose the date you need the blood by.");
+
+        if (form.NeededBy.HasValue && form.NeededBy.Value.Date < DateTime.Today)
+            ModelState.AddModelError(nameof(form.NeededBy), "The date can't be in the past.");
+
         if (!ModelState.IsValid)
             return View(form);
 
         var request = new BloodRequest
         {
-            Id = AppData.NextRequestId(),
+            RequesterId = user.Id,
             PatientName = form.PatientName.Trim(),
             BirthDate = form.BirthDate,
             BloodType = form.BloodType,
@@ -49,14 +80,17 @@ public class RequestsController : Controller
             Location = form.Location.Trim(),
             RequestFor = form.RequestFor,
             Urgency = form.Urgency,
+            NeededBy = form.NeededBy?.Date ?? (form.Urgency == "Emergency" ? DateTime.Today : DateTime.Today.AddDays(1)),
             ContactNumber = form.ContactNumber.Trim(),
             Status = "Active",
             VerificationTag = "Pending",
-            AlertedBanksCount = AppData.BloodBanks.Count(b => b.IsVerified),
+            AlertedBanksCount = await _db.BloodBanks.CountAsync(b => b.IsVerified),
             CreatedAt = DateTime.Now
         };
 
-        AppData.Requests.Add(request);
+        _db.BloodRequests.Add(request);
+        await _db.SaveChangesAsync();
+
         TempData["Success"] = "Your request was sent to nearby verified blood banks.";
         return RedirectToAction(nameof(Index));
     }
