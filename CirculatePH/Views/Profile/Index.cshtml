@@ -44,15 +44,16 @@
             <input asp-for="Form.Location" class="form-control" />
         </div>
         <div class="col-sm-6">
-            <label asp-for="Form.BloodType" class="form-label">Blood type</label>
+            <label asp-for="Form.BloodType" class="form-label">Blood type (optional)</label>
             <select asp-for="Form.BloodType" class="form-select">
-                <option value="">Select blood type</option>
+                <option value="">I don't know my blood type</option>
                 @foreach (var type in BloodTypes.All)
                 {
                     <option value="@type">@type</option>
                 }
             </select>
             <span asp-validation-for="Form.BloodType" class="text-danger"></span>
+            <div class="form-hint">You can add it later, once a blood bank has told you.</div>
         </div>
     </div>
     <button type="submit" class="btn btn-red mt-4">Save Changes</button>

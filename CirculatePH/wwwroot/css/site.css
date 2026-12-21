@@ -659,3 +659,153 @@ a {
     align-items: stretch;
   }
 }
+
+/* ---------- Three-way account type toggle (login and sign-up) ---------- */
+
+.role-toggle-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 420px) {
+  .role-toggle-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Admin portal ---------- */
+
+.alert-error {
+  background: var(--red-soft);
+  color: var(--red-dark);
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.filter-tab {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.filter-tab:hover {
+  color: var(--ink);
+}
+
+.filter-tab.active {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red-dark);
+}
+
+.stat-card strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.stat-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat-link:hover {
+  border-color: var(--red);
+}
+
+.stat-alert {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.inline-form {
+  margin: 0;
+  flex: none;
+}
+
+.location-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.location-form .form-control {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.location-form-label {
+  flex: 0 0 auto;
+}
+
+.request-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.request-row-flat {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.reject-box summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.reject-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.reject-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  min-width: min(100%, 360px);
+}
+
+.reject-form .form-control {
+  flex: 1 1 200px;
+}
+
+/* ---------- Info note ---------- */
+
+.info-note {
+  background: var(--red-soft);
+  color: var(--red-dark);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+}

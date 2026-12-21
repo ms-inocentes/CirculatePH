@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CirculatePH")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5e025db8e2a4ce6a7ec823183cec9e73de52d907")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f4502e9410abe204c3d01086f763f597626740da")]
 [assembly: System.Reflection.AssemblyProductAttribute("CirculatePH")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CirculatePH")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,30 +1,103 @@
 @model AdminDashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Admin Dashboard";
 }
 
 <h1 class="page-title">Admin Dashboard</h1>
-<p class="page-sub">An overview of CirculatePH.</p>
+<p class="page-sub">An overview of CirculatePH and what needs your review.</p>
+
+<partial name="_Flash" />
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-4">
-        <div class="card-plain">
+    <div class="col-6 col-lg-4">
+        <div class="card-plain stat-card">
             <div class="bank-meta mb-1">Donors and requesters</div>
             <strong>@Model.DonorCount</strong>
         </div>
     </div>
-    <div class="col-sm-4">
-        <div class="card-plain">
+    <div class="col-6 col-lg-4">
+        <div class="card-plain stat-card">
             <div class="bank-meta mb-1">Blood banks</div>
             <strong>@Model.BloodBankCount</strong>
         </div>
     </div>
-    <div class="col-sm-4">
-        <div class="card-plain">
-            <div class="bank-meta mb-1">Waiting for verification</div>
+    <div class="col-6 col-lg-4">
+        <a class="card-plain stat-card stat-link @(Model.PendingBloodBankCount > 0 ? "stat-alert" : "")" asp-action="Banks" asp-route-filter="pending">
+            <div class="bank-meta mb-1">Banks waiting for verification</div>
             <strong>@Model.PendingBloodBankCount</strong>
+        </a>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card-plain stat-card">
+            <div class="bank-meta mb-1">Active requests</div>
+            <strong>@Model.ActiveRequestCount</strong>
         </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card-plain stat-card @(Model.EmergencyRequestCount > 0 ? "stat-alert" : "")">
+            <div class="bank-meta mb-1">Emergency requests</div>
+            <strong>@Model.EmergencyRequestCount</strong>
+        </div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <a class="card-plain stat-card stat-link @(Model.UnverifiedRequestCount > 0 ? "stat-alert" : "")" asp-action="Requests" asp-route-filter="pending">
+            <div class="bank-meta mb-1">Requests to verify</div>
+            <strong>@Model.UnverifiedRequestCount</strong>
+        </a>
     </div>
 </div>
 
-<div class="empty-state">Verifying blood banks and requests is coming in a later update.</div>
+<div class="section-head">
+    <h2>Blood Banks Waiting for Verification</h2>
+    <a asp-action="Banks" asp-route-filter="pending">Review All</a>
+</div>
+
+@if (!Model.PendingBanks.Any())
+{
+    <div class="empty-state">No blood banks are waiting for verification.</div>
+}
+else
+{
+    foreach (var bank in Model.PendingBanks)
+    {
+        <div class="request-row">
+            <div>
+                <p class="request-title">@bank.Name</p>
+                <div class="bank-meta">@bank.Classification &middot; @bank.Address</div>
+            </div>
+            <a class="btn btn-outline-red btn-sm" asp-action="Banks" asp-route-filter="pending">Review</a>
+        </div>
+    }
+}
+
+<div class="section-head">
+    <h2>Requests to Verify</h2>
+    <a asp-action="Requests" asp-route-filter="pending">Review All</a>
+</div>
+
+@if (!Model.UnverifiedRequests.Any())
+{
+    <div class="empty-state">No requests are waiting for verification.</div>
+}
+else
+{
+    foreach (var r in Model.UnverifiedRequests)
+    {
+        <div class="request-row">
+            <div class="request-main">
+                <span class="request-blood">@r.BloodType</span>
+                <div>
+                    <p class="request-title">
+                        @r.PatientName
+                        @if (r.Urgency == "Emergency")
+                        {
+                            <span class="pill pill-danger ms-1">Emergency</span>
+                        }
+                    </p>
+                    <div class="bank-meta">@r.UnitsNeeded @(r.UnitsNeeded == 1 ? "unit" : "units") &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")</div>
+                </div>
+            </div>
+            <a class="btn btn-outline-red btn-sm" asp-action="Requests" asp-route-filter="pending">Review</a>
+        </div>
+    }
+}

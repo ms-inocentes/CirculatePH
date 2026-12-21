@@ -21,6 +21,9 @@ namespace CirculatePH.Models
 
         public bool RememberMe { get; set; }
 
+        // The account type picked on the access page; checked against the real role after login.
+        public UserRole Role { get; set; } = UserRole.User;
+
         public string? ReturnUrl { get; set; }
     }
 
@@ -38,6 +41,49 @@ namespace CirculatePH.Models
         public int DonorCount { get; set; }
         public int BloodBankCount { get; set; }
         public int PendingBloodBankCount { get; set; }
+        public int ActiveRequestCount { get; set; }
+        public int EmergencyRequestCount { get; set; }
+        public int UnverifiedRequestCount { get; set; }
+
+        // What needs an admin's attention right now
+        public List<BloodBankCenter> PendingBanks { get; set; } = new List<BloodBankCenter>();
+        public List<BloodRequest> UnverifiedRequests { get; set; } = new List<BloodRequest>();
+    }
+
+    // One blood bank row on the admin Blood Banks page, with its owner's email.
+    public class AdminBankRow
+    {
+        public BloodBankCenter Bank { get; set; } = new BloodBankCenter();
+        public string OwnerEmail { get; set; } = string.Empty;
+    }
+
+    public class AdminBanksViewModel
+    {
+        public string Filter { get; set; } = "pending"; // pending, verified, all
+        public List<AdminBankRow> Banks { get; set; } = new List<AdminBankRow>();
+    }
+
+    public class AdminRequestsViewModel
+    {
+        public string Filter { get; set; } = "pending"; // pending, verified, rejected, all
+        public List<BloodRequest> Requests { get; set; } = new List<BloodRequest>();
+    }
+
+    public class AdminUserRow
+    {
+        public string Id { get; set; } = string.Empty;
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public bool IsSuspended { get; set; }
+        public bool IsCurrentUser { get; set; }
+    }
+
+    public class AdminUsersViewModel
+    {
+        public string Filter { get; set; } = "all"; // all, User, BloodBank, Admin
+        public List<AdminUserRow> Users { get; set; } = new List<AdminUserRow>();
     }
 
     public class HomeViewModel
