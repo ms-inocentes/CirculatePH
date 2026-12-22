@@ -6,12 +6,14 @@
 <h1 class="page-title">Request Blood</h1>
 <p class="page-sub">We will alert nearby verified blood banks about your request.</p>
 
-<form asp-action="Create" method="post" class="form-card">
+<form asp-action="Create" method="post" class="form-card" id="requestForm"
+      data-my-name="@ViewData["MyName"]" data-my-birth="@ViewData["MyBirth"]"
+      data-my-blood="@ViewData["MyBlood"]" data-my-location="@ViewData["MyLocation"]">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="row g-3">
         <div class="col-12">
             <label asp-for="RequestFor" class="form-label">Who is this for?</label>
-            <select asp-for="RequestFor" class="form-select">
+            <select asp-for="RequestFor" class="form-select" id="RequestFor">
                 <option value="For Myself">For myself</option>
                 <option value="For Someone Else">For someone else</option>
             </select>
@@ -78,6 +80,29 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        // "For Myself" fills in your own details; "For Someone Else" clears them so the form
+        // starts blank. Your contact number stays, because it's you the blood bank will call.
+        (function () {
+            var form = document.getElementById('requestForm');
+            var who = document.getElementById('RequestFor');
+            if (!form || !who) return;
+
+            var map = {
+                PatientName: 'myName',
+                BirthDate: 'myBirth',
+                BloodType: 'myBlood',
+                Location: 'myLocation'
+            };
+
+            who.addEventListener('change', function () {
+                var own = who.value === 'For Myself';
+                Object.keys(map).forEach(function (id) {
+                    var field = document.getElementById(id);
+                    if (field) field.value = own ? (form.dataset[map[id]] || '') : '';
+                });
+            });
+        })();
+
         // The submit button turns dark crimson for emergency requests.
         (function () {
             var urgency = document.getElementById('Urgency');
