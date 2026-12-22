@@ -1,0 +1,95 @@
+@model AdminBanksViewModel
+@{
+    ViewData["Title"] = "Blood Banks";
+}
+
+<h1 class="page-title">Blood Banks</h1>
+<p class="page-sub">Verify blood banks before donors can see them, and set where they are so the 5 km search can find them.</p>
+
+<partial name="_Flash" />
+
+<div class="filter-tabs" role="tablist">
+    <a class="filter-tab @(Model.Filter == "pending" ? "active" : "")" asp-action="Banks" asp-route-filter="pending">Pending</a>
+    <a class="filter-tab @(Model.Filter == "verified" ? "active" : "")" asp-action="Banks" asp-route-filter="verified">Verified</a>
+    <a class="filter-tab @(Model.Filter == "all" ? "active" : "")" asp-action="Banks" asp-route-filter="all">All</a>
+</div>
+
+@if (!Model.Banks.Any())
+{
+    <div class="empty-state">No blood banks in this list.</div>
+}
+
+@foreach (var row in Model.Banks)
+{
+    var bank = row.Bank;
+    <div class="bank-card">
+        <div class="bank-card-top">
+            <div class="bank-card-id">
+                @if (!string.IsNullOrEmpty(bank.LogoFileName))
+                {
+                    <img class="bank-logo" src="~/uploads/logos/@bank.LogoFileName" alt="" />
+                }
+                <div>
+                    <p class="bank-name">
+                        @bank.Name
+                        @if (bank.IsVerified)
+                        {
+                            <span class="pill pill-ok ms-1">Verified</span>
+                        }
+                        else
+                        {
+                            <span class="pill pill-warn ms-1">Pending</span>
+                        }
+                    </p>
+                    <div class="bank-meta">@bank.Classification &middot; @bank.Address</div>
+                    <div class="bank-meta">
+                        @if (!string.IsNullOrWhiteSpace(row.OwnerEmail))
+                        {
+                            <span>@row.OwnerEmail</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(bank.Hotline))
+                        {
+                            <span> &middot; @bank.Hotline</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <form asp-action="SetBankVerified" method="post" class="inline-form">
+                <input type="hidden" name="id" value="@bank.Id" />
+                <input type="hidden" name="filter" value="@Model.Filter" />
+                @if (bank.IsVerified)
+                {
+                    <input type="hidden" name="verified" value="false" />
+                    <button type="submit" class="btn btn-outline-red btn-sm">Revoke</button>
+                }
+                else
+                {
+                    <input type="hidden" name="verified" value="true" />
+                    <button type="submit" class="btn btn-red btn-sm">Verify</button>
+                }
+            </form>
+        </div>
+
+        <form asp-action="SetBankLocation" method="post" class="location-form">
+            <input type="hidden" name="id" value="@bank.Id" />
+            <input type="hidden" name="filter" value="@Model.Filter" />
+            <div class="location-form-label">
+                @if (bank.HasCoordinates)
+                {
+                    <span class="pill pill-ok">Location set</span>
+                }
+                else
+                {
+                    <span class="pill pill-warn">No location yet</span>
+                }
+            </div>
+            <input class="form-control form-control-sm" name="latitude" inputmode="decimal" placeholder="Latitude, e.g. 14.5995"
+                   value="@(bank.HasCoordinates ? bank.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" aria-label="Latitude" />
+            <input class="form-control form-control-sm" name="longitude" inputmode="decimal" placeholder="Longitude, e.g. 120.9842"
+                   value="@(bank.HasCoordinates ? bank.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")" aria-label="Longitude" />
+            <button type="submit" class="btn btn-outline-red btn-sm">Save Location</button>
+        </form>
+    </div>
+}
+
+<p class="form-hint mt-3">Tip: in Google Maps, right-click the blood bank's spot and click the coordinates to copy them.</p>

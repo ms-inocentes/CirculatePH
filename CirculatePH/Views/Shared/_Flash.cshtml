@@ -1,0 +1,8 @@
+@if (TempData["Success"] is string flashSuccess)
+{
+    <div class="alert alert-ok" role="status">@flashSuccess</div>
+}
+@if (TempData["Error"] is string flashError)
+{
+    <div class="alert alert-error" role="alert">@flashError</div>
+}

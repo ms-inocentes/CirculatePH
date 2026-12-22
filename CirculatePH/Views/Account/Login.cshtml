@@ -5,11 +5,26 @@
 
 <div class="auth-card">
     <h1 class="page-title">Welcome Back</h1>
-    <p class="page-sub">Log in to request blood or donate.</p>
+    <p class="page-sub" id="loginSub">Log in to request blood or donate.</p>
 
     <form asp-action="Login" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
         <input type="hidden" asp-for="ReturnUrl" />
+
+        <div class="role-toggle role-toggle-3 mb-3" role="radiogroup" aria-label="Account type">
+            <label class="role-option">
+                <input type="radio" name="Role" value="User" checked="@(Model.Role == UserRole.User)" />
+                <span>Donor / Requester</span>
+            </label>
+            <label class="role-option">
+                <input type="radio" name="Role" value="BloodBank" checked="@(Model.Role == UserRole.BloodBank)" />
+                <span>Blood Bank</span>
+            </label>
+            <label class="role-option">
+                <input type="radio" name="Role" value="Admin" checked="@(Model.Role == UserRole.Admin)" />
+                <span>Admin</span>
+            </label>
+        </div>
 
         <div class="mb-3">
             <label asp-for="EmailAddress" class="form-label">Email address</label>
@@ -31,9 +46,34 @@
         <button type="submit" class="btn btn-red w-100">Log In</button>
     </form>
 
-    <p class="auth-switch">New here? <a asp-action="Register">Create an account</a></p>
+    <p class="auth-switch">New here? <a asp-action="Register" asp-route-role="@Model.Role" id="registerLink">Create an account</a></p>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // The sub-heading and the "Create an account" link follow the chosen account type.
+        (function () {
+            var subs = {
+                User: 'Log in to request blood or donate.',
+                BloodBank: 'Log in to manage your blood bank.',
+                Admin: 'Log in to the CirculatePH admin portal.'
+            };
+            var sub = document.getElementById('loginSub');
+            var link = document.getElementById('registerLink');
+            var base = link.getAttribute('href').split('?')[0];
+
+            function sync() {
+                var checked = document.querySelector('input[name="Role"]:checked');
+                var role = checked ? checked.value : 'User';
+                sub.textContent = subs[role] || subs.User;
+                link.setAttribute('href', base + '?role=' + role);
+            }
+
+            document.querySelectorAll('input[name="Role"]').forEach(function (radio) {
+                radio.addEventListener('change', sync);
+            });
+            sync();
+        })();
+    </script>
 }

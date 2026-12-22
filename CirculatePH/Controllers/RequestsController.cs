@@ -32,11 +32,23 @@ public class RequestsController : Controller
         return View(requests);
     }
 
+    // The user's own details, which the form fills in when "For Myself" is chosen.
+    // "For Someone Else" clears them, so another person's request starts blank.
+    private void SetMyDetails(ApplicationUser user)
+    {
+        ViewData["MyName"] = user.FullName;
+        ViewData["MyBirth"] = user.BirthDate?.ToString("yyyy-MM-dd") ?? string.Empty;
+        ViewData["MyBlood"] = user.BloodType;
+        ViewData["MyLocation"] = user.Location;
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create()
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
+
+        SetMyDetails(user);
 
         return View(new NewRequestForm
         {
@@ -68,7 +80,10 @@ public class RequestsController : Controller
             ModelState.AddModelError(nameof(form.NeededBy), "The date can't be in the past.");
 
         if (!ModelState.IsValid)
+        {
+            SetMyDetails(user);
             return View(form);
+        }
 
         var request = new BloodRequest
         {

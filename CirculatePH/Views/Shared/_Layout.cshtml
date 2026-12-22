@@ -17,8 +17,12 @@
     var isBloodBank = User.IsInRole("BloodBank");
     var roleLabel = isAdmin ? "Administrator" : (isBloodBank ? "Blood Bank" : "Donor / Requester");
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     string Active(string controllerName) =>
         string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    string ActiveAction(string controllerName, string actionName) =>
+        string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(currentAction, actionName, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
 }
 <body>
     @if (me == null)
@@ -82,9 +86,21 @@
             <nav class="sidebar-nav">
                 @if (isAdmin)
                 {
-                    <a class="nav-item-link @Active("Admin")" asp-controller="Admin" asp-action="Index">
+                    <a class="nav-item-link @ActiveAction("Admin", "Index")" asp-controller="Admin" asp-action="Index">
                         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
                         Dashboard
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Banks")" asp-controller="Admin" asp-action="Banks">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></svg>
+                        Blood Banks
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Requests")" asp-controller="Admin" asp-action="Requests">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+                        Requests
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Users")" asp-controller="Admin" asp-action="Users">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2" /></svg>
+                        Users
                     </a>
                 }
                 else if (isBloodBank)
