@@ -809,3 +809,41 @@ a {
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
 }
+
+/* ---------- Show/hide password ---------- */
+
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 4.5rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.password-toggle:hover {
+  background: var(--red-soft);
+  color: var(--red-dark);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--red);
+}
+
+/* Hide the "reveal password" button in Edge/IE */
+.password-field input::-ms-reveal {
+  display: none;
+}
