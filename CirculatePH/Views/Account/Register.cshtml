@@ -10,7 +10,7 @@
     <form asp-action="Register" method="post" enctype="multipart/form-data">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <div class="role-toggle role-toggle-3 mb-3" role="radiogroup" aria-label="Account type">
+        <div class="role-toggle role-toggle-3 mb-3" role="radiogroup" aria-label="Account Type">
             <label class="role-option">
                 <input type="radio" id="role-user" name="Role" value="User" checked="@(Model.Role == UserRole.User)" />
                 <span>Donor / Requester</span>
@@ -25,48 +25,50 @@
             </label>
         </div>
 
-<p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
+        <p class="text-muted small mb-3">Fields marked <span class="text-danger">*</span> are required.</p>
+
         <div class="row g-3">
             <div class="col-12">
-                <label asp-for="FullName" class="form-label required" id="nameLabel">Full Name</label>
+                <label asp-for="FullName" class="form-label" id="nameLabel">Full Name <span class="text-danger">*</span></label>
                 <input asp-for="FullName" placeholder="e.g. Juan Dela Cruz" aria-required="true" class="form-control" autocomplete="name" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
             <div class="col-12">
-                <label asp-for="EmailAddress" class="form-label required">Email Address</label>
+                <label asp-for="EmailAddress" class="form-label">Email Address <span class="text-danger">*</span></label>
                 <input asp-for="EmailAddress" placeholder="name@example.com" aria-required="true" class="form-control" autocomplete="username" />
                 <span asp-validation-for="EmailAddress" class="text-danger"></span>
             </div>
             <div class="col-12">
-                <label asp-for="ContactNumber" class="form-label required" id="contactLabel">Contact Number</label>
+                <label asp-for="ContactNumber" class="form-label" id="contactLabel">Contact Number <span class="text-danger">*</span></label>
                 <input asp-for="ContactNumber" placeholder="e.g. 0917 123 4567" aria-required="true" type="tel" class="form-control" autocomplete="tel" />
                 <span asp-validation-for="ContactNumber" class="text-danger"></span>
             </div>
             <div class="col-sm-6">
-                <label asp-for="Password" class="form-label required">Password</label>
+                <label asp-for="Password" class="form-label">Password <span class="text-danger">*</span></label>
                 <div class="password-field">
-                    <input asp-for="Password" placeholder="At least 8 characters, with a number" aria-required="true" class="form-control" autocomplete="new-password" />
+                    <input asp-for="Password" placeholder="At Least 8 Characters With A Number" aria-required="true" class="form-control" autocomplete="new-password" />
                     <button type="button" class="password-toggle" data-toggle-password="Password">Show</button>
                 </div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
             <div class="col-sm-6">
-                <label asp-for="ConfirmPassword" class="form-label required">Confirm Password</label>
+                <label asp-for="ConfirmPassword" class="form-label">Confirm Password <span class="text-danger">*</span></label>
                 <div class="password-field">
-                    <input asp-for="ConfirmPassword" placeholder="Type your password again" aria-required="true" class="form-control" autocomplete="new-password" />
+                    <input asp-for="ConfirmPassword" placeholder="Type Your Password Again" aria-required="true" class="form-control" autocomplete="new-password" />
                     <button type="button" class="password-toggle" data-toggle-password="ConfirmPassword">Show</button>
                 </div>
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
+        </div>
 
         <div id="donorFields" class="row g-3 mt-0">
             <div class="col-sm-6">
-                <label asp-for="BirthDate" class="form-label required">Birth Date</label>
+                <label asp-for="BirthDate" class="form-label">Birth Date <span class="text-danger">*</span></label>
                 <input asp-for="BirthDate" aria-required="true" class="form-control" />
                 <span asp-validation-for="BirthDate" class="text-danger"></span>
             </div>
             <div class="col-sm-6">
-                <label asp-for="BloodType" class="form-label">Blood Type</label>
+                <label asp-for="BloodType" class="form-label">Blood Type <span class="text-danger">*</span></label>
                 <select asp-for="BloodType" class="form-select">
                     <option value="">Unknown</option>
                     @foreach (var type in BloodTypes.All)
@@ -75,10 +77,10 @@
                     }
                 </select>
                 <span asp-validation-for="BloodType" class="text-danger"></span>
-                <div class="form-hint">You may update this later.</div>
+                <div class="form-hint">You may change it later.</div>
             </div>
             <div class="col-12">
-                <label asp-for="Location" class="form-label required">Location (City or Barangay)</label>
+                <label asp-for="Location" class="form-label">Location (City Or Barangay) <span class="text-danger">*</span></label>
                 <input asp-for="Location" placeholder="e.g. Ermita, Manila" aria-required="true" class="form-control" />
                 <span asp-validation-for="Location" class="text-danger"></span>
             </div>
@@ -86,7 +88,7 @@
 
         <div id="bankFields" class="row g-3 mt-0" hidden>
             <div class="col-12">
-                <label asp-for="Classification" class="form-label required">Type of Blood Bank</label>
+                <label asp-for="Classification" class="form-label">Type Of Blood Bank <span class="text-danger">*</span></label>
                 <select asp-for="Classification" aria-required="true" class="form-select">
                     <option value="">Select Type</option>
                     <option value="Hospital">Hospital</option>
@@ -97,12 +99,12 @@
                 <span asp-validation-for="Classification" class="text-danger"></span>
             </div>
             <div class="col-12">
-                <label asp-for="Address" class="form-label required">Address</label>
-                <input asp-for="Address" placeholder="Street, barangay, city" aria-required="true" class="form-control" autocomplete="street-address" />
+                <label asp-for="Address" class="form-label">Address <span class="text-danger">*</span></label>
+                <input asp-for="Address" placeholder="Street, Barangay, City" aria-required="true" class="form-control" autocomplete="street-address" />
                 <span asp-validation-for="Address" class="text-danger"></span>
             </div>
             <div class="col-12">
-                <label asp-for="Logo" class="form-label">Logo (Accepts PNG, JPG or WebP, up to 2 MB)</label>
+                <label asp-for="Logo" class="form-label">Logo (PNG, JPG, Or WebP Up To 2 MB)</label>
                 <input asp-for="Logo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" />
                 <span asp-validation-for="Logo" class="text-danger"></span>
             </div>
@@ -113,8 +115,8 @@
             @if (ViewData["AdminSignUpEnabled"] is true)
             {
                 <div class="col-12">
-                    <label asp-for="AdminAccessCode" class="form-label required">Admin Access Code</label>
-                    <input asp-for="AdminAccessCode" placeholder="Enter the access code" aria-required="true" class="form-control" autocomplete="off" />
+                    <label asp-for="AdminAccessCode" class="form-label">Admin Access Code <span class="text-danger">*</span></label>
+                    <input asp-for="AdminAccessCode" placeholder="Enter Access Code" aria-required="true" class="form-control" autocomplete="off" />
                     <span asp-validation-for="AdminAccessCode" class="text-danger"></span>
                 </div>
                 <div class="col-12 form-hint">Ask the site owner for the access code. Without it, an admin account cannot be created.</div>
@@ -128,7 +130,7 @@
         <button type="submit" class="btn btn-red w-100 mt-4">Create Account</button>
     </form>
 
-    <p class="auth-switch">Already have an account? <a asp-action="Login">Log in</a></p>
+    <p class="auth-switch">Already have an account? <a asp-action="Login">Log In</a></p>
 </div>
 
 @section Scripts {
@@ -148,8 +150,8 @@
                 donor.hidden = role !== 'User';
                 bank.hidden = !isBank;
                 admin.hidden = role !== 'Admin';
-                nameLabel.textContent = isBank ? 'Blood bank name' : 'Full name';
-                contactLabel.textContent = isBank ? 'Hotline number' : 'Contact number';
+                nameLabel.innerHTML = (isBank ? 'Blood Bank Name' : 'Full Name') + ' <span class="text-danger">*</span>';
+                contactLabel.innerHTML = (isBank ? 'Hotline Number' : 'Contact Number') + ' <span class="text-danger">*</span>';
                 document.getElementById('FullName').placeholder = isBank ? 'e.g. Manila Community Blood Bank' : 'e.g. Juan Dela Cruz';
                 document.getElementById('ContactNumber').placeholder = isBank ? 'e.g. (02) 8123 4567' : 'e.g. 0917 123 4567';
             }
