@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="~/CirculatePH.styles.css" asp-append-version="true" />
 </head>
 @{
-    // Signed-in pages get the sidebar; sign-in and sign-up pages get a plain centered layout.
     ApplicationUser? me = User.Identity?.IsAuthenticated == true ? await UserManager.GetUserAsync(User) : null;
     var isAdmin = User.IsInRole("Admin");
     var isBloodBank = User.IsInRole("BloodBank");
@@ -61,7 +60,6 @@
                 </button>
             </div>
 
-            @* Account block sits above Home so the signed-in user is the first thing in the menu. *@
             @if (isAdmin || isBloodBank)
             {
                 <div class="account">
@@ -123,10 +121,6 @@
                     <a class="nav-item-link @Active("Donate")" asp-controller="Donate" asp-action="Index">
                         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /></svg>
                         Donate
-                    </a>
-                    <a class="nav-item-link @Active("Profile")" asp-controller="Profile" asp-action="Index">
-                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                        Profile
                     </a>
                 }
             </nav>
