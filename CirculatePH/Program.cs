@@ -41,6 +41,11 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
+// Check the sign-in cookie against the database every minute (default is 30), so a
+// suspended account is signed out quickly.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.FromMinutes(1));
+
 var app = builder.Build();
 
 // Create the database, roles, admin account and sample blood banks.

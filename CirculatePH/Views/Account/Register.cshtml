@@ -5,19 +5,23 @@
 
 <div class="auth-card auth-card-wide">
     <h1 class="page-title">Create Your Account</h1>
-    <p class="page-sub">Sign up as a donor or requester, or register your blood bank.</p>
+    <p class="page-sub">Sign up as a donor or requester, register your blood bank, or create an admin account.</p>
 
     <form asp-action="Register" method="post" enctype="multipart/form-data">
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-        <div class="role-toggle mb-3">
+        <div class="role-toggle role-toggle-3 mb-3" role="radiogroup" aria-label="Account type">
             <label class="role-option">
-                <input type="radio" id="role-user" name="Role" value="User" checked="@(Model.Role != UserRole.BloodBank)" />
+                <input type="radio" id="role-user" name="Role" value="User" checked="@(Model.Role == UserRole.User)" />
                 <span>Donor / Requester</span>
             </label>
             <label class="role-option">
                 <input type="radio" id="role-bank" name="Role" value="BloodBank" checked="@(Model.Role == UserRole.BloodBank)" />
                 <span>Blood Bank</span>
+            </label>
+            <label class="role-option">
+                <input type="radio" id="role-admin" name="Role" value="Admin" checked="@(Model.Role == UserRole.Admin)" />
+                <span>Admin</span>
             </label>
         </div>
 
@@ -39,16 +43,20 @@
             </div>
             <div class="col-sm-6">
                 <label asp-for="Password" class="form-label">Password</label>
-                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="password-field">
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <button type="button" class="password-toggle" data-toggle-password="Password">Show</button>
+                </div>
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
             <div class="col-sm-6">
                 <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
-                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <div class="password-field">
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <button type="button" class="password-toggle" data-toggle-password="ConfirmPassword">Show</button>
+                </div>
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
-            <div class="col-12 form-hint">At least 8 characters, including a number.</div>
-        </div>
 
         <div id="donorFields" class="row g-3 mt-0">
             <div class="col-sm-6">
@@ -57,15 +65,16 @@
                 <span asp-validation-for="BirthDate" class="text-danger"></span>
             </div>
             <div class="col-sm-6">
-                <label asp-for="BloodType" class="form-label">Blood type</label>
+                <label asp-for="BloodType" class="form-label">Blood type (optional)</label>
                 <select asp-for="BloodType" class="form-select">
-                    <option value="">Select blood type</option>
+                    <option value="">I don't know yet</option>
                     @foreach (var type in BloodTypes.All)
                     {
                         <option value="@type">@type</option>
                     }
                 </select>
                 <span asp-validation-for="BloodType" class="text-danger"></span>
+                <div class="form-hint">Not sure? That's fine. The blood bank tests it at every donation.</div>
             </div>
             <div class="col-12">
                 <label asp-for="Location" class="form-label">Location (city or barangay)</label>
@@ -99,6 +108,22 @@
             <div class="col-12 form-hint">New blood banks are shown to donors once an admin verifies them.</div>
         </div>
 
+        <div id="adminFields" class="row g-3 mt-0" hidden>
+            @if (ViewData["AdminSignUpEnabled"] is true)
+            {
+                <div class="col-12">
+                    <label asp-for="AdminAccessCode" class="form-label">Admin access code</label>
+                    <input asp-for="AdminAccessCode" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="AdminAccessCode" class="text-danger"></span>
+                </div>
+                <div class="col-12 form-hint">Ask the site owner for the access code. Without it, an admin account can't be created.</div>
+            }
+            else
+            {
+                <div class="col-12 form-hint">Admin sign-up is turned off because no access code has been set for this site.</div>
+            }
+        </div>
+
         <button type="submit" class="btn btn-red w-100 mt-4">Create Account</button>
     </form>
 
@@ -111,14 +136,17 @@
         (function () {
             var donor = document.getElementById('donorFields');
             var bank = document.getElementById('bankFields');
+            var admin = document.getElementById('adminFields');
             var nameLabel = document.getElementById('nameLabel');
             var contactLabel = document.getElementById('contactLabel');
 
             function sync() {
                 var checked = document.querySelector('input[name="Role"]:checked');
-                var isBank = checked && checked.value === 'BloodBank';
-                donor.hidden = isBank;
+                var role = checked ? checked.value : 'User';
+                var isBank = role === 'BloodBank';
+                donor.hidden = role !== 'User';
                 bank.hidden = !isBank;
+                admin.hidden = role !== 'Admin';
                 nameLabel.textContent = isBank ? 'Blood bank name' : 'Full name';
                 contactLabel.textContent = isBank ? 'Hotline number' : 'Contact number';
             }

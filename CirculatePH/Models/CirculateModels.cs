@@ -43,6 +43,11 @@ namespace CirculatePH.Models
         public string BloodType { get; set; } = string.Empty;
         public string? ProfilePictureFileName { get; set; }
 
+        // Admin sign-up only: must match the access code set by the site owner
+        // ("AdminSignUp:AccessCode" in configuration). Never stored.
+        [DataType(DataType.Password)]
+        public string? AdminAccessCode { get; set; }
+
         // Blood Bank Fields
         public string Classification { get; set; } = string.Empty; // Hospital, Public blood bank, Private blood bank, Mobile
         public string Address { get; set; } = string.Empty;

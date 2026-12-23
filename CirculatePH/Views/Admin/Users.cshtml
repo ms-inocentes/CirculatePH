@@ -1,0 +1,79 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "Users";
+
+    string RoleLabel(string role) => role switch
+    {
+        "BloodBank" => "Blood Bank",
+        "Admin" => "Admin",
+        _ => "Donor / Requester"
+    };
+
+    string Initials(string name)
+    {
+        var parts = (name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return parts[0][..1].ToUpperInvariant();
+        return (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
+    }
+}
+
+<h1 class="page-title">Users</h1>
+<p class="page-sub">Everyone with an account. Suspending someone signs them out and stops them from logging in.</p>
+
+<partial name="_Flash" />
+
+<div class="filter-tabs" role="tablist">
+    <a class="filter-tab @(Model.Filter == "all" ? "active" : "")" asp-action="Users" asp-route-filter="all">All</a>
+    <a class="filter-tab @(Model.Filter == "User" ? "active" : "")" asp-action="Users" asp-route-filter="User">Donors</a>
+    <a class="filter-tab @(Model.Filter == "BloodBank" ? "active" : "")" asp-action="Users" asp-route-filter="BloodBank">Blood Banks</a>
+    <a class="filter-tab @(Model.Filter == "Admin" ? "active" : "")" asp-action="Users" asp-route-filter="Admin">Admins</a>
+</div>
+
+@if (!Model.Users.Any())
+{
+    <div class="empty-state">No users in this list.</div>
+}
+
+@foreach (var u in Model.Users)
+{
+    <div class="request-row">
+        <div class="request-main">
+            <span class="avatar" aria-hidden="true">@Initials(u.FullName)</span>
+            <div>
+                <p class="request-title">
+                    @u.FullName
+                    @if (u.IsCurrentUser)
+                    {
+                        <span class="pill pill-muted ms-1">You</span>
+                    }
+                    @if (u.IsSuspended)
+                    {
+                        <span class="pill pill-danger ms-1">Suspended</span>
+                    }
+                </p>
+                <div class="bank-meta">@u.Email</div>
+                <div class="bank-meta">@RoleLabel(u.Role) &middot; Joined @u.CreatedAt.ToString("MMM d, yyyy")</div>
+            </div>
+        </div>
+
+        @if (!u.IsCurrentUser)
+        {
+            <form asp-action="SetSuspended" method="post" class="inline-form"
+                  onsubmit="@(u.IsSuspended ? "return true;" : "return confirm('Suspend this account? They will be signed out and unable to log in.');")">
+                <input type="hidden" name="id" value="@u.Id" />
+                <input type="hidden" name="filter" value="@Model.Filter" />
+                @if (u.IsSuspended)
+                {
+                    <input type="hidden" name="suspended" value="false" />
+                    <button type="submit" class="btn btn-outline-red btn-sm">Reactivate</button>
+                }
+                else
+                {
+                    <input type="hidden" name="suspended" value="true" />
+                    <button type="submit" class="btn btn-outline-red btn-sm">Suspend</button>
+                }
+            </form>
+        }
+    </div>
+}

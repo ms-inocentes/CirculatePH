@@ -11,6 +11,10 @@
     <form asp-action="Index" method="post" class="form-card">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
+        <div class="info-note mb-3">
+            You don't need to know your blood type to donate. The blood bank tests it, and your hemoglobin, on the day of your donation.
+        </div>
+
         <div class="mb-3">
             <label asp-for="Form.WeightKg" class="form-label">Weight (kg)</label>
             <input asp-for="Form.WeightKg" type="number" step="0.1" class="form-control" />
@@ -57,6 +61,13 @@ else
         {
             <span class="pill pill-ok">Eligible to donate</span>
             <p class="mt-2 mb-0">You can donate blood. Pick a blood bank below.</p>
+            <div class="info-note mt-3">
+                On the day of your donation, the blood bank will check your blood type and run its own health screening.
+                @if (string.IsNullOrEmpty(Model.Donor.BloodType))
+                {
+                    <span> You'll usually get your blood type with the results afterwards.</span>
+                }
+            </div>
             @if (Model.Reasons.Any())
             {
                 <ul class="reason-list">
