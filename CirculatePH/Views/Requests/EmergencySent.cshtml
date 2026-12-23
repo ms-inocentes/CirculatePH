@@ -1,0 +1,47 @@
+@model BloodRequest
+@{
+    ViewData["Title"] = "Emergency Request Sent";
+}
+
+<div class="auth-card auth-card-wide">
+    <span class="pill pill-danger mb-2">Emergency Request Sent</span>
+    <h1 class="page-title">Request #@Model.Id Submitted</h1>
+    <p class="page-sub">
+        Your emergency request has been sent to <strong>@Model.AlertedBanksCount</strong> verified blood bank(s).
+    </p>
+
+    <div class="card-plain mb-3">
+        <dl class="row mb-0">
+            <dt class="col-5">Patient Name</dt>
+            <dd class="col-7">@Model.PatientName</dd>
+
+            <dt class="col-5">Blood Type</dt>
+            <dd class="col-7">@Model.BloodType</dd>
+
+            <dt class="col-5">Units Needed</dt>
+            <dd class="col-7">@Model.UnitsNeeded</dd>
+
+            <dt class="col-5">Location</dt>
+            <dd class="col-7">@Model.Location</dd>
+
+            <dt class="col-5">Contact Number</dt>
+            <dd class="col-7">@Model.ContactNumber</dd>
+
+            <dt class="col-5">Status</dt>
+            <dd class="col-7">@Model.Status (@Model.VerificationTag)</dd>
+        </dl>
+    </div>
+
+    <div class="info-note mb-3">
+        Want to track updates and get notified when a blood bank accepts your request? Create an account below.
+    </div>
+
+    <div class="d-grid gap-2">
+        <a asp-controller="Account" asp-action="Register" asp-route-role="User" class="btn btn-red fw-bold">
+            Create an Account
+        </a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-red">
+            Back to Log In
+        </a>
+    </div>
+</div>
