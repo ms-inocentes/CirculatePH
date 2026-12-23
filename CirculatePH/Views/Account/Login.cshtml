@@ -27,15 +27,15 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="EmailAddress" class="form-label">Email address</label>
-            <input asp-for="EmailAddress" class="form-control" autocomplete="username" />
+            <label asp-for="EmailAddress" class="form-label required">Email Address</label>
+            <input asp-for="EmailAddress" placeholder="name@example.com" aria-required="true" class="form-control" autocomplete="username" />
             <span asp-validation-for="EmailAddress" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Password" class="form-label">Password</label>
+            <label asp-for="Password" class="form-label required">Password</label>
             <div class="password-field">
-                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <input asp-for="Password" placeholder="Enter your password" aria-required="true" class="form-control" autocomplete="current-password" />
                 <button type="button" class="password-toggle" data-toggle-password="Password">Show</button>
             </div>
             <span asp-validation-for="Password" class="text-danger"></span>
@@ -43,19 +43,19 @@
 
         <div class="form-check mb-3">
             <input asp-for="RememberMe" class="form-check-input" />
-            <label asp-for="RememberMe" class="form-check-label">Keep me logged in</label>
+            <label asp-for="RememberMe" class="form-check-label">Keep me logged in.</label>
         </div>
 
         <button type="submit" class="btn btn-red w-100">Log In</button>
     </form>
 
-    <p class="auth-switch">New here? <a asp-action="Register" asp-route-role="@Model.Role" id="registerLink">Create an account</a></p>
+    <p class="auth-switch">New here? <a asp-action="Register" asp-route-role="@Model.Role" id="registerLink">Create an Account</a></p>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // The sub-heading and the "Create an account" link follow the chosen account type.
+        // The sub-heading and the "Create an Account" link follow the chosen account type.
         (function () {
             var subs = {
                 User: 'Log in to request blood or donate.',
