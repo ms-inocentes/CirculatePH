@@ -45,6 +45,24 @@ public class RequestsController : Controller
         return View(request);
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var request = await _db.BloodRequests
+            .FirstOrDefaultAsync(r => r.Id == id && r.RequesterId == user.Id);
+        if (request == null) return NotFound();
+
+        _db.BloodRequests.Remove(request);
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = "Request deleted.";
+        return RedirectToAction(nameof(Index));
+    }
+
     private void SetMyDetails(ApplicationUser? user)
     {
         ViewData["MyName"] = user?.FullName ?? string.Empty;
