@@ -60,7 +60,6 @@ public class AdminController : Controller
 
         var banks = await query.OrderBy(b => b.IsVerified).ThenBy(b => b.Name).ToListAsync();
 
-        // Show the email each owner logs in with (sample banks have no owner).
         var ownerIds = banks.Where(b => b.OwnerUserId != null).Select(b => b.OwnerUserId!).Distinct().ToList();
         var owners = await _db.Users.AsNoTracking()
             .Where(u => ownerIds.Contains(u.Id))
@@ -100,7 +99,6 @@ public class AdminController : Controller
         var bank = await _db.BloodBanks.FindAsync(id);
         if (bank == null) return NotFound();
 
-        // Coordinates are typed with a "." decimal point, whatever the server's culture is.
         var okLat = double.TryParse(latitude?.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var lat);
         var okLng = double.TryParse(longitude?.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var lng);
 
@@ -137,6 +135,16 @@ public class AdminController : Controller
             .ToListAsync();
 
         return View(new AdminRequestsViewModel { Filter = filter, Requests = requests });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> RequestDetails(int id, string? filter = null)
+    {
+        var request = await _db.BloodRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
+        if (request == null) return NotFound();
+
+        ViewData["Filter"] = Normalize(filter, "pending", "pending", "verified", "rejected", "all");
+        return View(request);
     }
 
     // decision: "verify", "reject" or "reset" (back to pending, for fixing a mistake).
@@ -223,7 +231,6 @@ public class AdminController : Controller
                 Email = x.Email ?? string.Empty,
                 Role = x.Role ?? string.Empty,
                 CreatedAt = x.CreatedAt,
-                // Suspensions are locks that last for years; failed-password locks last minutes.
                 IsSuspended = x.LockoutEnd.HasValue && x.LockoutEnd.Value > DateTimeOffset.UtcNow.AddYears(1),
                 IsCurrentUser = x.Id == currentId
             }).ToList()
@@ -247,11 +254,8 @@ public class AdminController : Controller
         {
             await _userManager.SetLockoutEnabledAsync(target, true);
             await _userManager.SetLockoutEndDateAsync(target, DateTimeOffset.UtcNow.AddYears(100));
-
-            // Invalidates their sign-in cookie, so they're signed out within a minute.
             await _userManager.UpdateSecurityStampAsync(target);
 
-            // A suspended blood bank must not stay listed for donors.
             var banks = await _db.BloodBanks.Where(b => b.OwnerUserId == target.Id && b.IsVerified).ToListAsync();
             foreach (var bank in banks)
                 bank.IsVerified = false;
@@ -273,7 +277,6 @@ public class AdminController : Controller
         return RedirectToAction(nameof(Users), new { filter });
     }
 
-    // Keeps only filter values we expect, so the query string can't select anything else.
     private static string Normalize(string? value, string fallback, params string[] allowed)
     {
         return allowed.FirstOrDefault(a => string.Equals(a, value, StringComparison.OrdinalIgnoreCase)) ?? fallback;

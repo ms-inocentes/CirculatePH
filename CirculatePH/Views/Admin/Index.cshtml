@@ -97,7 +97,7 @@ else
                     <div class="bank-meta">@r.UnitsNeeded @(r.UnitsNeeded == 1 ? "unit" : "units") &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")</div>
                 </div>
             </div>
-            <a class="btn btn-outline-red btn-sm" asp-action="Requests" asp-route-filter="pending">Review</a>
+            <a class="btn btn-outline-red btn-sm" asp-action="RequestDetails" asp-route-id="@r.Id" asp-route-filter="pending">Review</a>
         </div>
     }
 }

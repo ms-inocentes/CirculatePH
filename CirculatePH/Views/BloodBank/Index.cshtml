@@ -1,10 +1,13 @@
 @model BloodBankCenter
 @{
     ViewData["Title"] = "Dashboard";
+    var incoming = ViewData["IncomingRequests"] as List<BloodRequest> ?? new List<BloodRequest>();
 }
 
 <h1 class="page-title">Blood Bank Dashboard</h1>
 <p class="page-sub">Manage your stock and respond to blood requests.</p>
+
+<partial name="_Flash" />
 
 @if (Model == null)
 {
@@ -35,5 +38,35 @@ else
         }
     </div>
 
-    <div class="empty-state">Stock management and incoming blood requests are coming in the next update.</div>
+    <div class="section-head">
+        <h2>Incoming Requests</h2>
+    </div>
+
+    @if (!incoming.Any())
+    {
+        <div class="empty-state">No active blood requests right now.</div>
+    }
+    else
+    {
+        foreach (var r in incoming)
+        {
+            var unitLabel = r.UnitsNeeded == 1 ? "unit" : "units";
+            <div class="request-row">
+                <div class="request-main">
+                    <span class="request-blood">@r.BloodType</span>
+                    <div>
+                        <p class="request-title">
+                            @r.PatientName
+                            @if (r.Urgency == "Emergency")
+                            {
+                                <span class="pill pill-danger ms-1">Emergency</span>
+                            }
+                        </p>
+                        <div class="bank-meta">@r.UnitsNeeded @unitLabel &middot; @r.Location &middot; @r.VerificationTag</div>
+                    </div>
+                </div>
+                <a class="btn btn-outline-red btn-sm" asp-action="RequestDetails" asp-route-id="@r.Id">Review</a>
+            </div>
+        }
+    }
 }
