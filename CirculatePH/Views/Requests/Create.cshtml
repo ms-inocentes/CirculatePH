@@ -6,7 +6,7 @@
 <h1 class="page-title">Request Blood</h1>
 <p class="page-sub">We will alert nearby verified blood banks about your request.</p>
 
-<form asp-action="Create" method="post" class="form-card" id="requestForm"
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="form-card" id="requestForm"
       data-my-name="@ViewData["MyName"]" data-my-birth="@ViewData["MyBirth"]"
       data-my-blood="@ViewData["MyBlood"]" data-my-location="@ViewData["MyLocation"]">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -75,6 +75,12 @@
     <div class="d-flex gap-2 mt-4">
         <button type="submit" class="btn btn-red" id="submitRequest">Send Request</button>
         <a class="btn btn-outline-red" asp-action="Index">Cancel</a>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MedicalProof" class="form-label">Medical Certificate / Proof <span class="text-danger">*</span></label>
+        <input asp-for="MedicalProof" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-required="true" />
+        <div class="form-text">Upload a clear scan or photo (JPG, PNG, WebP, or PDF, up to 5 MB).</div>
+        <span asp-validation-for="MedicalProof" class="text-danger"></span>
     </div>
 </form>
 

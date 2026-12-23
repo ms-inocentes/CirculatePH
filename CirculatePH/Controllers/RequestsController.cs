@@ -12,11 +12,13 @@ public class RequestsController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly AppDbContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public RequestsController(UserManager<ApplicationUser> userManager, AppDbContext db)
+    public RequestsController(UserManager<ApplicationUser> userManager, AppDbContext db, IWebHostEnvironment env)
     {
         _userManager = userManager;
         _db = db;
+        _env = env;
     }
 
     public async Task<IActionResult> Index()
@@ -114,6 +116,35 @@ public class RequestsController : Controller
             return View(form);
         }
 
+        string? proofFileName = null;
+        if (form.MedicalProof != null && form.MedicalProof.Length > 0)
+        {
+            var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".pdf" };
+            var ext = Path.GetExtension(form.MedicalProof.FileName).ToLowerInvariant();
+            if (!allowed.Contains(ext))
+            {
+                ModelState.AddModelError(nameof(form.MedicalProof), "Upload a JPG, PNG, WebP, or PDF file.");
+                SetMyDetails(user);
+                return View(form);
+            }
+
+            if (form.MedicalProof.Length > 5 * 1024 * 1024)
+            {
+                ModelState.AddModelError(nameof(form.MedicalProof), "File must be 5 MB or smaller.");
+                SetMyDetails(user);
+                return View(form);
+            }
+
+            var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+            var uploadsDir = Path.Combine(webRoot, "uploads", "proofs");
+            Directory.CreateDirectory(uploadsDir);
+
+            proofFileName = $"{Guid.NewGuid()}{ext}";
+            var filePath = Path.Combine(uploadsDir, proofFileName);
+            using var stream = System.IO.File.Create(filePath);
+            await form.MedicalProof.CopyToAsync(stream);
+        }
+
         var request = new BloodRequest
         {
             RequesterId = user?.Id ?? string.Empty,
@@ -129,7 +160,8 @@ public class RequestsController : Controller
             Status = "Active",
             VerificationTag = "Pending",
             AlertedBanksCount = await _db.BloodBanks.CountAsync(b => b.IsVerified),
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.Now,
+            MedicalProofFileName = proofFileName
         };
 
         _db.BloodRequests.Add(request);

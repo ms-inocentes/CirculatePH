@@ -149,6 +149,9 @@ namespace CirculatePH.Models
 
         [Required(ErrorMessage = "This field is required.")]
         public string ContactNumber { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        public IFormFile? MedicalProof { get; set; }
     }
 
     public class DonorScreeningForm
