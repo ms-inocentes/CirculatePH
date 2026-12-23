@@ -15,23 +15,24 @@
 
 <form asp-action="Index" method="post" class="form-card">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
     <div class="row g-3">
         <div class="col-12">
-            <label asp-for="Form.FullName" class="form-label">Full name</label>
-            <input asp-for="Form.FullName" class="form-control" />
+            <label asp-for="Form.FullName" class="form-label required">Full Name</label>
+            <input asp-for="Form.FullName" placeholder="e.g. Juan Dela Cruz" aria-required="true" class="form-control" />
             <span asp-validation-for="Form.FullName" class="text-danger"></span>
         </div>
         <div class="col-12">
-            <label class="form-label">Email</label>
+            <label class="form-label">Email Address</label>
             <input class="form-control" value="@Model.EmailAddress" disabled />
         </div>
         <div class="col-sm-6">
-            <label asp-for="Form.ContactNumber" class="form-label">Contact number</label>
-            <input asp-for="Form.ContactNumber" type="tel" class="form-control" />
+            <label asp-for="Form.ContactNumber" class="form-label required">Contact Number</label>
+            <input asp-for="Form.ContactNumber" placeholder="e.g. 0917 123 4567" aria-required="true" type="tel" class="form-control" />
             <span asp-validation-for="Form.ContactNumber" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="Form.BirthDate" class="form-label">Birth date</label>
+            <label asp-for="Form.BirthDate" class="form-label">Birth Date</label>
             <input asp-for="Form.BirthDate" class="form-control" />
             <span asp-validation-for="Form.BirthDate" class="text-danger"></span>
             @if (Model.Age > 0)
@@ -41,26 +42,25 @@
         </div>
         <div class="col-sm-6">
             <label asp-for="Form.Location" class="form-label">Location</label>
-            <input asp-for="Form.Location" class="form-control" />
+            <input asp-for="Form.Location" placeholder="e.g. Ermita, Manila" class="form-control" />
         </div>
         <div class="col-sm-6">
-            <label asp-for="Form.BloodType" class="form-label">Blood type (optional)</label>
+            <label asp-for="Form.BloodType" class="form-label">Blood Type</label>
             <select asp-for="Form.BloodType" class="form-select">
-                <option value="">I don't know my blood type</option>
+                <option value="">Unknown</option>
                 @foreach (var type in BloodTypes.All)
                 {
                     <option value="@type">@type</option>
                 }
             </select>
             <span asp-validation-for="Form.BloodType" class="text-danger"></span>
-            <div class="form-hint">You can add it later, once a blood bank has told you.</div>
         </div>
     </div>
     <button type="submit" class="btn btn-red mt-4">Save Changes</button>
 </form>
 
 <div class="section-head">
-    <h2>Donation history</h2>
+    <h2>Donation History</h2>
 </div>
 
 @if (!Model.History.Any())

@@ -29,7 +29,7 @@
                 <span class="request-blood">@r.BloodType</span>
                 <div>
                     <p class="request-title">
-                        @r.PatientName
+                        <a asp-action="RequestDetails" asp-route-id="@r.Id" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">@r.PatientName</a>
                         @if (r.Urgency == "Emergency" && r.Status == "Active")
                         {
                             <span class="pill pill-danger ms-1">Emergency</span>
@@ -67,6 +67,8 @@
         </div>
 
         <div class="request-actions">
+            <a asp-action="RequestDetails" asp-route-id="@r.Id" asp-route-filter="@Model.Filter" class="btn btn-outline-red btn-sm">Review</a>
+
             @if (r.VerificationTag != "Verified" && r.Status != "Past")
             {
                 <form asp-action="ReviewRequest" method="post" class="inline-form">

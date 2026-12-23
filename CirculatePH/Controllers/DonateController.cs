@@ -66,6 +66,14 @@ public class DonateController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Bank(int id)
+    {
+        var bank = await _db.BloodBanks.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id && b.IsVerified);
+        if (bank == null) return NotFound();
+        return View(bank);
+    }
+
     private async Task<DonateViewModel> BuildViewModelAsync(ApplicationUser user, DonorScreeningForm form, bool showForm)
     {
         var donor = user.ToDonorProfile();
@@ -91,6 +99,56 @@ public class DonateController : Controller
             var (isEligible, reasons) = donor.CheckEligibility();
             vm.IsEligible = isEligible;
             vm.Reasons = reasons;
+
+            int? age = donor.BirthDate.HasValue
+                ? DateTime.Today.Year - donor.BirthDate.Value.Year -
+                  (donor.BirthDate.Value.Date > DateTime.Today.AddYears(-(DateTime.Today.Year - donor.BirthDate.Value.Year)) ? 1 : 0)
+                : null;
+
+            bool ageMet = age.HasValue && age.Value >= 16 && age.Value <= 65;
+            bool weightMet = donor.WeightKg.HasValue && donor.WeightKg.Value >= 50;
+            bool intervalMet = !donor.LastDonationDate.HasValue || (DateTime.Today - donor.LastDonationDate.Value.Date).TotalDays >= 90;
+
+            var checks = new List<EligibilityCheck>
+            {
+                new EligibilityCheck
+                {
+                    Label = "Age 16 to 65",
+                    Met = ageMet,
+                    Detail = age.HasValue ? $"Your age on record: {age.Value} years old." : "Add your birth date in your profile."
+                },
+                new EligibilityCheck
+                {
+                    Label = "Weight at least 50 kg",
+                    Met = weightMet,
+                    Detail = donor.WeightKg.HasValue ? $"Your weight on record: {donor.WeightKg.Value:0.#} kg." : "No weight recorded."
+                }
+            };
+
+            if (donor.LastDonationDate.HasValue)
+            {
+                checks.Add(new EligibilityCheck
+                {
+                    Label = "Last donation was 3+ months ago",
+                    Met = intervalMet,
+                    Detail = $"Last donation: {donor.LastDonationDate.Value:MMM d, yyyy}."
+                });
+            }
+
+            checks.Add(new EligibilityCheck
+            {
+                Label = "No tattoo, piercing, or acupuncture in the last year",
+                Met = !donor.HasRecentTattooOrPiercing,
+                Detail = donor.HasRecentTattooOrPiercing ? "Reported within the last 12 months." : "None reported."
+            });
+            checks.Add(new EligibilityCheck
+            {
+                Label = "No recent cold, flu, fever, or infection",
+                Met = !donor.HasRecentIllness,
+                Detail = donor.HasRecentIllness ? "Recent illness reported." : "None reported."
+            });
+
+            vm.Checks = checks;
         }
 
         return vm;

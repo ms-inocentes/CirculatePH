@@ -28,34 +28,36 @@ else
     foreach (var r in Model)
     {
         var unitLabel = r.UnitsNeeded == 1 ? "unit" : "units";
-        <div class="request-row">
-            <div class="request-main">
-                <span class="request-blood">@r.BloodType</span>
-                <div>
-                    <p class="request-title">@r.PatientName</p>
-                    <div class="bank-meta">
-                        @r.UnitsNeeded @unitLabel &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")
+        <a asp-action="Details" asp-route-id="@r.Id" class="text-decoration-none text-reset d-block">
+            <div class="request-row">
+                <div class="request-main">
+                    <span class="request-blood">@r.BloodType</span>
+                    <div>
+                        <p class="request-title">@r.PatientName</p>
+                        <div class="bank-meta">
+                            @r.UnitsNeeded @unitLabel &middot; @r.Location &middot; @r.CreatedAt.ToString("MMM d, yyyy")
+                        </div>
+                        @if (r.NeededBy.HasValue)
+                        {
+                            <div class="bank-meta">Needed by @r.NeededBy.Value.ToString("MMM d, yyyy")</div>
+                        }
+                        <div class="bank-meta">
+                            Verification: @r.VerificationTag &middot; Sent to @r.AlertedBanksCount blood banks
+                        </div>
+                        @if (r.Status == "Declined" && !string.IsNullOrWhiteSpace(r.DeclineReason))
+                        {
+                            <div class="bank-meta decline-reason">Declined: @r.DeclineReason</div>
+                        }
                     </div>
-                    @if (r.NeededBy.HasValue)
+                </div>
+                <div class="text-end">
+                    @if (r.IsEmergency)
                     {
-                        <div class="bank-meta">Needed by @r.NeededBy.Value.ToString("MMM d, yyyy")</div>
+                        <span class="pill pill-danger mb-1">Emergency</span>
                     }
-                    <div class="bank-meta">
-                        Verification: @r.VerificationTag &middot; Sent to @r.AlertedBanksCount blood banks
-                    </div>
-                    @if (r.Status == "Declined" && !string.IsNullOrWhiteSpace(r.DeclineReason))
-                    {
-                        <div class="bank-meta decline-reason">Declined: @r.DeclineReason</div>
-                    }
+                    <div><span class="badge-status status-@r.Status.ToLowerInvariant()">@r.Status</span></div>
                 </div>
             </div>
-            <div class="text-end">
-                @if (r.IsEmergency)
-                {
-                    <span class="pill pill-danger mb-1">Emergency</span>
-                }
-                <div><span class="badge-status status-@r.Status.ToLowerInvariant()">@r.Status</span></div>
-            </div>
-        </div>
+        </a>
     }
 }

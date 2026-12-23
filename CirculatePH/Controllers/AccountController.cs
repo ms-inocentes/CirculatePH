@@ -48,20 +48,30 @@ public class AccountController : Controller
             return View(model);
 
         var email = model.EmailAddress.Trim();
-        var result = await _signInManager.PasswordSignInAsync(email, model.Password, model.RememberMe, lockoutOnFailure: true);
+        var user = await _userManager.FindByEmailAsync(email);
 
-        if (result.Succeeded)
+        if (user == null)
         {
-            var user = await _userManager.FindByEmailAsync(email);
+            ModelState.AddModelError(string.Empty, "Incorrect email or password.");
+            return View(model);
+        }
 
-            // The account type picked on the access page has to match the real account.
-            if (user == null || !await _userManager.IsInRoleAsync(user, model.Role.ToString()))
+        // Check password & lockout state BEFORE issuing any auth cookie.
+        var check = await _signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
+
+        if (check.Succeeded)
+        {
+            // Verify account type before signing in so wrong-role attempts never create a session.
+            if (!await _userManager.IsInRoleAsync(user, model.Role.ToString()))
             {
-                await _signInManager.SignOutAsync();
                 ModelState.AddModelError(string.Empty,
                     $"This account is not a {RoleLabel(model.Role)} account. Choose the right account type above.");
                 return View(model);
             }
+
+            // Clear any pre-existing cookie before signing in as the verified user.
+            await _signInManager.SignOutAsync();
+            await _signInManager.SignInAsync(user, isPersistent: model.RememberMe);
 
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                 return LocalRedirect(model.ReturnUrl);
@@ -69,18 +79,18 @@ public class AccountController : Controller
             return await RedirectByRoleAsync(user);
         }
 
-        if (result.IsLockedOut)
+        if (check.IsLockedOut)
         {
-            // An admin-suspended account is locked until the year 9999; failed-password
-            // lockouts last minutes. Only tell people about a suspension if they know
-            // the password, so the message doesn't reveal which emails have accounts.
-            var locked = await _userManager.FindByEmailAsync(email);
-            var suspended = locked?.LockoutEnd != null && locked.LockoutEnd.Value > DateTimeOffset.UtcNow.AddYears(1);
+            var suspended = user.LockoutEnd != null && user.LockoutEnd.Value > DateTimeOffset.UtcNow.AddYears(1);
 
-            if (suspended && await _userManager.CheckPasswordAsync(locked!, model.Password))
+            if (suspended && await _userManager.CheckPasswordAsync(user, model.Password))
                 ModelState.AddModelError(string.Empty, "This account has been suspended. Please contact a CirculatePH administrator.");
             else
                 ModelState.AddModelError(string.Empty, "Too many failed attempts. Please try again in a few minutes.");
+        }
+        else if (check.IsNotAllowed)
+        {
+            ModelState.AddModelError(string.Empty, "This account is not allowed to sign in yet.");
         }
         else
         {

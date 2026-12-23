@@ -10,19 +10,20 @@
 {
     <form asp-action="Index" method="post" class="form-card">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <p class="text-muted small mb-3">Fields marked <span class="text-danger">*</span> are required.</p>
 
         <div class="info-note mb-3">
             You don't need to know your blood type to donate. The blood bank tests it, and your hemoglobin, on the day of your donation.
         </div>
 
         <div class="mb-3">
-            <label asp-for="Form.WeightKg" class="form-label">Weight (kg)</label>
-            <input asp-for="Form.WeightKg" type="number" step="0.1" class="form-control" />
+            <label asp-for="Form.WeightKg" class="form-label">Weight (kg) <span class="text-danger">*</span></label>
+            <input asp-for="Form.WeightKg" type="number" step="0.1" placeholder="e.g. 58" aria-required="true" class="form-control" />
             <span asp-validation-for="Form.WeightKg" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Form.LastDonationDate" class="form-label">Last donation date (leave blank if you have never donated)</label>
+            <label asp-for="Form.LastDonationDate" class="form-label">Last Donation Date (Leave blank if you have never donated)</label>
             <input asp-for="Form.LastDonationDate" class="form-control" />
             <span asp-validation-for="Form.LastDonationDate" class="text-danger"></span>
         </div>
@@ -42,7 +43,7 @@
 
         <div class="mb-3">
             <label asp-for="Form.MedicalNotes" class="form-label">Medical notes (optional)</label>
-            <textarea asp-for="Form.MedicalNotes" class="form-control" rows="3"></textarea>
+            <textarea asp-for="Form.MedicalNotes" placeholder="List any medications or conditions if applicable" class="form-control" rows="3"></textarea>
         </div>
 
         <div class="d-flex gap-2">
@@ -59,36 +60,31 @@ else
     <div class="card-plain mb-3">
         @if (Model.IsEligible)
         {
-            <span class="pill pill-ok">Eligible to donate</span>
-            <p class="mt-2 mb-0">You can donate blood. Pick a blood bank below.</p>
-            <div class="info-note mt-3">
-                On the day of your donation, the blood bank will check your blood type and run its own health screening.
-                @if (string.IsNullOrEmpty(Model.Donor.BloodType))
-                {
-                    <span> You'll usually get your blood type with the results afterwards.</span>
-                }
-            </div>
-            @if (Model.Reasons.Any())
-            {
-                <ul class="reason-list">
-                    @foreach (var note in Model.Reasons)
-                    {
-                        <li>@note</li>
-                    }
-                </ul>
-            }
+            <span class="pill pill-ok">Eligible to Donate</span>
+            <p class="mt-2 mb-0">You meet the preliminary requirements below.</p>
         }
         else
         {
-            <span class="pill pill-warn">Not eligible yet</span>
-            <p class="mt-2 mb-0">You can't donate right now because:</p>
-            <ul class="reason-list">
-                @foreach (var reason in Model.Reasons)
-                {
-                    <li>@reason</li>
-                }
-            </ul>
+            <span class="pill pill-warn">May Not Be Eligible</span>
+            <p class="mt-2 mb-0">Some requirements below are not met.</p>
         }
+
+        <h2 class="h5 fw-bold mt-3 mb-3">Your Eligibility</h2>
+        <ul class="eligibility-list">
+            @foreach (var check in Model.Checks)
+            {
+                <li class="eligibility-item @(check.Met ? "met" : "unmet")">
+                    <span class="eligibility-icon" aria-hidden="true">@(check.Met ? "✓" : "✕")</span>
+                    <span class="eligibility-text">@check.Label</span>
+                </li>
+            }
+        </ul>
+
+        <div class="info-note">
+            This is only a preliminary screening and does not confirm your eligibility to donate.
+            Final assessment will be conducted by a medical professional at your chosen blood bank.
+        </div>
+
         <a class="btn btn-outline-red btn-sm mt-3" asp-action="Index" asp-route-edit="true">Update My Answers</a>
     </div>
 
@@ -107,7 +103,9 @@ else
 
         @foreach (var bank in Model.Banks)
         {
-            <partial name="_BankCard" model="bank" />
+            <a asp-action="Bank" asp-route-id="@bank.Id" class="text-decoration-none text-reset d-block">
+                <partial name="_BankCard" model="bank" />
+            </a>
         }
     }
 }

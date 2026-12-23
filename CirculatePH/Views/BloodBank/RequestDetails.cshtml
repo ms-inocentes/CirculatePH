@@ -1,0 +1,81 @@
+@model BloodRequest
+@{
+    ViewData["Title"] = $"Review Request #{Model.Id}";
+}
+
+<a asp-action="Index" class="btn btn-outline-red btn-sm mb-3">&larr; Back to Dashboard</a>
+
+<div class="card-plain">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h1 class="page-title mb-0">Request #@Model.Id</h1>
+        <span class="pill @(Model.Urgency == "Emergency" ? "pill-danger" : "pill-muted")">@Model.Urgency</span>
+    </div>
+    <p class="page-sub mb-3">
+        Verification: <strong>@Model.VerificationTag</strong> &middot; Status: <strong>@Model.Status</strong>
+    </p>
+
+    <dl class="row mb-0">
+        <dt class="col-5">Patient Name</dt>
+        <dd class="col-7">@Model.PatientName</dd>
+
+        @if (Model.BirthDate.HasValue)
+        {
+            <dt class="col-5">Age</dt>
+            <dd class="col-7">@Model.Age</dd>
+        }
+
+        <dt class="col-5">Blood Type</dt>
+        <dd class="col-7">@Model.BloodType</dd>
+
+        <dt class="col-5">Units Needed</dt>
+        <dd class="col-7">@Model.UnitsNeeded</dd>
+
+        @if (Model.NeededBy.HasValue)
+        {
+            <dt class="col-5">Needed By</dt>
+            <dd class="col-7">@Model.NeededBy.Value.ToString("MMM d, yyyy")</dd>
+        }
+
+        <dt class="col-5">Location</dt>
+        <dd class="col-7">@Model.Location</dd>
+
+        <dt class="col-5">Contact Number</dt>
+        <dd class="col-7">@Model.ContactNumber</dd>
+
+        <dt class="col-5">Sent</dt>
+        <dd class="col-7">@Model.CreatedAt.ToString("MMM d, yyyy h:mm tt")</dd>
+
+        <dt class="col-5">Medical Proof</dt>
+        <dd class="col-7">
+            @if (!string.IsNullOrEmpty(Model.MedicalCertFileName))
+            {
+                <a href="~/uploads/proofs/@Model.MedicalCertFileName" target="_blank" rel="noopener">View Uploaded File</a>
+            }
+            else
+            {
+                <span class="text-muted">No file uploaded</span>
+            }
+        </dd>
+    </dl>
+
+    @if (Model.Status == "Active")
+    {
+        <div class="request-actions mt-4 pt-3 border-top">
+            <form asp-action="RespondToRequest" method="post" class="inline-form">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="decision" value="accept" />
+                <button type="submit" class="btn btn-red btn-sm">Accept Request</button>
+            </form>
+
+            <details class="reject-box">
+                <summary class="btn btn-outline-red btn-sm">Decline</summary>
+                <form asp-action="RespondToRequest" method="post" class="reject-form">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="decision" value="decline" />
+                    <input class="form-control form-control-sm" name="reason" maxlength="200" placeholder="Reason shown to the requester (optional)" aria-label="Reason for declining" />
+                    <button type="submit" class="btn btn-red btn-sm">Confirm Decline</button>
+                </form>
+            </details>
+        </div>
+    }
+</div>
