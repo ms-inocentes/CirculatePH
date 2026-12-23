@@ -118,8 +118,20 @@ public class RequestsController : Controller
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Your request was sent to nearby verified blood banks.";
-        return user != null
-            ? RedirectToAction(nameof(Index))
-            : RedirectToAction("Login", "Account");
+        if (user != null)
+            return RedirectToAction(nameof(Index));
+
+        return RedirectToAction(nameof(EmergencySent), new { id = request.Id });
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> EmergencySent(int id)
+    {
+        var request = await _db.BloodRequests.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (request == null) return NotFound();
+
+        return View(request);
     }
 }
