@@ -109,7 +109,7 @@ public class DonateController : Controller
             bool weightMet = donor.WeightKg.HasValue && donor.WeightKg.Value >= 50;
             bool intervalMet = !donor.LastDonationDate.HasValue || (DateTime.Today - donor.LastDonationDate.Value.Date).TotalDays >= 90;
 
-            vm.Checks = new List<EligibilityCheck>
+            var checks = new List<EligibilityCheck>
             {
                 new EligibilityCheck
                 {
@@ -122,28 +122,33 @@ public class DonateController : Controller
                     Label = "Weight at least 50 kg",
                     Met = weightMet,
                     Detail = donor.WeightKg.HasValue ? $"Your weight on record: {donor.WeightKg.Value:0.#} kg." : "No weight recorded."
-                },
-                new EligibilityCheck
+                }
+            };
+
+            if (donor.LastDonationDate.HasValue)
+            {
+                checks.Add(new EligibilityCheck
                 {
                     Label = "Last donation was 3+ months ago",
                     Met = intervalMet,
-                    Detail = !donor.LastDonationDate.HasValue
-                        ? "No previous donation on record."
-                        : $"Last donation: {donor.LastDonationDate.Value:MMM d, yyyy}."
-                },
-                new EligibilityCheck
-                {
-                    Label = "No tattoo, piercing, or acupuncture in the last year",
-                    Met = !donor.HasRecentTattooOrPiercing,
-                    Detail = donor.HasRecentTattooOrPiercing ? "Reported within the last 12 months." : "None reported."
-                },
-                new EligibilityCheck
-                {
-                    Label = "No recent cold, flu, fever, or infection",
-                    Met = !donor.HasRecentIllness,
-                    Detail = donor.HasRecentIllness ? "Recent illness reported." : "None reported."
-                }
-            };
+                    Detail = $"Last donation: {donor.LastDonationDate.Value:MMM d, yyyy}."
+                });
+            }
+
+            checks.Add(new EligibilityCheck
+            {
+                Label = "No tattoo, piercing, or acupuncture in the last year",
+                Met = !donor.HasRecentTattooOrPiercing,
+                Detail = donor.HasRecentTattooOrPiercing ? "Reported within the last 12 months." : "None reported."
+            });
+            checks.Add(new EligibilityCheck
+            {
+                Label = "No recent cold, flu, fever, or infection",
+                Met = !donor.HasRecentIllness,
+                Detail = donor.HasRecentIllness ? "Recent illness reported." : "None reported."
+            });
+
+            vm.Checks = checks;
         }
 
         return vm;
