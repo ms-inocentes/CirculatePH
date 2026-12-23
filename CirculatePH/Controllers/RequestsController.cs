@@ -32,40 +32,51 @@ public class RequestsController : Controller
         return View(requests);
     }
 
-    // The user's own details, which the form fills in when "For Myself" is chosen.
-    // "For Someone Else" clears them, so another person's request starts blank.
-    private void SetMyDetails(ApplicationUser user)
-    {
-        ViewData["MyName"] = user.FullName;
-        ViewData["MyBirth"] = user.BirthDate?.ToString("yyyy-MM-dd") ?? string.Empty;
-        ViewData["MyBlood"] = user.BloodType;
-        ViewData["MyLocation"] = user.Location;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Details(int id)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null) return Challenge();
 
+        var request = await _db.BloodRequests.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == id && r.RequesterId == user.Id);
+        if (request == null) return NotFound();
+
+        return View(request);
+    }
+
+    private void SetMyDetails(ApplicationUser? user)
+    {
+        ViewData["MyName"] = user?.FullName ?? string.Empty;
+        ViewData["MyBirth"] = user?.BirthDate?.ToString("yyyy-MM-dd") ?? string.Empty;
+        ViewData["MyBlood"] = user?.BloodType ?? string.Empty;
+        ViewData["MyLocation"] = user?.Location ?? string.Empty;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Create(string? urgency = null)
+    {
+        var user = User.Identity?.IsAuthenticated == true ? await _userManager.GetUserAsync(User) : null;
         SetMyDetails(user);
 
         return View(new NewRequestForm
         {
-            PatientName = user.FullName,
-            BirthDate = user.BirthDate,
-            BloodType = user.BloodType,
-            Location = user.Location,
-            ContactNumber = user.ContactNumber
+            PatientName = user?.FullName ?? string.Empty,
+            BirthDate = user?.BirthDate,
+            BloodType = user?.BloodType ?? string.Empty,
+            Location = user?.Location ?? string.Empty,
+            ContactNumber = user?.ContactNumber ?? string.Empty,
+            Urgency = string.IsNullOrWhiteSpace(urgency) ? "Within 24 h" : urgency
         });
     }
 
     [HttpPost]
+    [AllowAnonymous]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(NewRequestForm form)
     {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null) return Challenge();
+        var user = User.Identity?.IsAuthenticated == true ? await _userManager.GetUserAsync(User) : null;
 
         if (form.BirthDate.HasValue && form.BirthDate.Value.Date > DateTime.Today)
             ModelState.AddModelError(nameof(form.BirthDate), "Birth date cannot be in the future.");
@@ -87,7 +98,7 @@ public class RequestsController : Controller
 
         var request = new BloodRequest
         {
-            RequesterId = user.Id,
+            RequesterId = user?.Id ?? string.Empty,
             PatientName = form.PatientName.Trim(),
             BirthDate = form.BirthDate,
             BloodType = form.BloodType,
@@ -107,6 +118,8 @@ public class RequestsController : Controller
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Your request was sent to nearby verified blood banks.";
-        return RedirectToAction(nameof(Index));
+        return user != null
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction("Login", "Account");
     }
 }
