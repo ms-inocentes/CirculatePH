@@ -9,6 +9,13 @@ namespace CirculatePH.Models
         public static readonly string[] All = { "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-" };
     }
 
+    public class EligibilityCheck
+    {
+        public string Label { get; set; } = string.Empty;
+        public bool Met { get; set; }
+        public string Detail { get; set; } = string.Empty;
+    }
+
     public class LoginViewModel
     {
         [Required(ErrorMessage = "This field is required.")]
@@ -165,6 +172,7 @@ namespace CirculatePH.Models
         public DonorScreeningForm Form { get; set; } = new DonorScreeningForm();
         public bool ShowForm { get; set; }
         public bool IsEligible { get; set; }
+        public List<EligibilityCheck> Checks { get; set; } = new List<EligibilityCheck>();
         public List<string> Reasons { get; set; } = new List<string>();
         public List<BloodBankCenter> Banks { get; set; } = new List<BloodBankCenter>();
         public bool HasLocation { get; set; }
