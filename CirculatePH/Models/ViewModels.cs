@@ -141,7 +141,7 @@ namespace CirculatePH.Models
         public string RequestFor { get; set; } = "For Myself";
 
         [Required(ErrorMessage = "This field is required.")]
-        public string Urgency { get; set; } = "Within 24 h";
+        public string Urgency { get; set; } = string.Empty;
 
         // Required for scheduled requests; otherwise filled in from the urgency.
         [DataType(DataType.Date)]

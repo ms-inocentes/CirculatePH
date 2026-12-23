@@ -87,7 +87,7 @@ public class RequestsController : Controller
             BloodType = user?.BloodType ?? string.Empty,
             Location = user?.Location ?? string.Empty,
             ContactNumber = user?.ContactNumber ?? string.Empty,
-            Urgency = string.IsNullOrWhiteSpace(urgency) ? "Within 24 h" : urgency
+            Urgency = string.IsNullOrWhiteSpace(urgency) ? string.Empty : urgency
         });
     }
 
