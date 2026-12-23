@@ -69,16 +69,13 @@ else
             <p class="mt-2 mb-0">Some requirements below are not met.</p>
         }
 
-        <ul class="checklist">
+        <h2 class="h5 fw-bold mt-3 mb-3">Your Eligibility</h2>
+        <ul class="eligibility-list">
             @foreach (var check in Model.Checks)
             {
-                <li class="@(check.Met ? "met" : "unmet")">
-                    <span class="check-mark" aria-hidden="true">@(check.Met ? "✓" : "✕")</span>
-                    <div>
-                        <strong>@check.Label</strong>
-                        <span class="visually-hidden">@(check.Met ? "(met)" : "(not met)")</span>
-                        <div class="bank-meta">@check.Detail</div>
-                    </div>
+                <li class="eligibility-item @(check.Met ? "met" : "unmet")">
+                    <span class="eligibility-icon" aria-hidden="true">@(check.Met ? "✓" : "✕")</span>
+                    <span class="eligibility-text">@check.Label</span>
                 </li>
             }
         </ul>
