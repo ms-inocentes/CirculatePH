@@ -10,29 +10,30 @@
       data-my-name="@ViewData["MyName"]" data-my-birth="@ViewData["MyBirth"]"
       data-my-blood="@ViewData["MyBlood"]" data-my-location="@ViewData["MyLocation"]">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
     <div class="row g-3">
         <div class="col-12">
-            <label asp-for="RequestFor" class="form-label">Who is this for?</label>
-            <select asp-for="RequestFor" class="form-select" id="RequestFor">
-                <option value="For Myself">For myself</option>
-                <option value="For Someone Else">For someone else</option>
+            <label asp-for="RequestFor" class="form-label required">Who is this for?</label>
+            <select asp-for="RequestFor" aria-required="true" class="form-select" id="RequestFor">
+                <option value="For Myself">For Myself</option>
+                <option value="For Someone Else">For Someone Else</option>
             </select>
             <span asp-validation-for="RequestFor" class="text-danger"></span>
         </div>
         <div class="col-12">
-            <label asp-for="PatientName" class="form-label">Patient name</label>
-            <input asp-for="PatientName" class="form-control" />
+            <label asp-for="PatientName" class="form-label required">Patient Name</label>
+            <input asp-for="PatientName" placeholder="Full name of the patient" aria-required="true" class="form-control" />
             <span asp-validation-for="PatientName" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="BirthDate" class="form-label">Patient birth date</label>
-            <input asp-for="BirthDate" class="form-control" />
+            <label asp-for="BirthDate" class="form-label required">Patient Birth Date</label>
+            <input asp-for="BirthDate" aria-required="true" class="form-control" />
             <span asp-validation-for="BirthDate" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="BloodType" class="form-label">Blood type needed</label>
-            <select asp-for="BloodType" class="form-select">
-                <option value="">Select blood type</option>
+            <label asp-for="BloodType" class="form-label required">Blood Type Needed</label>
+            <select asp-for="BloodType" aria-required="true" class="form-select">
+                <option value="">Select Blood Type</option>
                 @foreach (var type in BloodTypes.All)
                 {
                     <option value="@type">@type</option>
@@ -42,13 +43,13 @@
             <div class="form-hint">Blood banks need this to match stock. Not sure? Ask the hospital or doctor.</div>
         </div>
         <div class="col-sm-6">
-            <label asp-for="UnitsNeeded" class="form-label">Units needed</label>
-            <input asp-for="UnitsNeeded" type="number" min="1" max="20" class="form-control" />
+            <label asp-for="UnitsNeeded" class="form-label required">Units Needed</label>
+            <input asp-for="UnitsNeeded" placeholder="1 to 20" aria-required="true" type="number" min="1" max="20" class="form-control" />
             <span asp-validation-for="UnitsNeeded" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="Urgency" class="form-label">How urgent?</label>
-            <select asp-for="Urgency" class="form-select">
+            <label asp-for="Urgency" class="form-label required">Urgency</label>
+            <select asp-for="Urgency" aria-required="true" class="form-select">
                 <option value="Emergency">Emergency</option>
                 <option value="Within 24 h">Within 24 hours</option>
                 <option value="Scheduled">Scheduled</option>
@@ -56,18 +57,18 @@
             <span asp-validation-for="Urgency" class="text-danger"></span>
         </div>
         <div class="col-sm-6">
-            <label asp-for="NeededBy" class="form-label">Needed by (required for scheduled)</label>
+            <label asp-for="NeededBy" class="form-label">Needed By</label>
             <input asp-for="NeededBy" class="form-control" />
             <span asp-validation-for="NeededBy" class="text-danger"></span>
         </div>
         <div class="col-12">
-            <label asp-for="Location" class="form-label">Hospital or location</label>
-            <input asp-for="Location" class="form-control" />
+            <label asp-for="Location" class="form-label required">Hospital or Location</label>
+            <input asp-for="Location" placeholder="e.g. PGH, Taft Ave, Manila" aria-required="true" class="form-control" />
             <span asp-validation-for="Location" class="text-danger"></span>
         </div>
         <div class="col-12">
-            <label asp-for="ContactNumber" class="form-label">Contact number</label>
-            <input asp-for="ContactNumber" type="tel" class="form-control" />
+            <label asp-for="ContactNumber" class="form-label required">Contact Number</label>
+            <input asp-for="ContactNumber" placeholder="e.g. 0917 123 4567" aria-required="true" type="tel" class="form-control" />
             <span asp-validation-for="ContactNumber" class="text-danger"></span>
         </div>
     </div>
@@ -80,8 +81,7 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // "For Myself" fills in your own details; "For Someone Else" clears them so the form
-        // starts blank. Your contact number stays, because it's you the blood bank will call.
+        // "For Myself" is pre-filled based on profile details; "For Someone Else" starts blank and only the contact number stays.
         (function () {
             var form = document.getElementById('requestForm');
             var who = document.getElementById('RequestFor');
@@ -103,13 +103,16 @@
             });
         })();
 
-        // The submit button turns dark crimson for emergency requests.
+        // Submit button turns dark crimson for emergency requests.
         (function () {
             var urgency = document.getElementById('Urgency');
             var button = document.getElementById('submitRequest');
             if (!urgency || !button) return;
 
+            var neededLabel = document.querySelector('label[for="NeededBy"]');
+
             function sync() {
+                neededLabel.classList.toggle('required', urgency.value === 'Scheduled');
                 var emergency = urgency.value === 'Emergency';
                 button.classList.toggle('btn-emergency', emergency);
                 button.classList.toggle('btn-red', !emergency);
