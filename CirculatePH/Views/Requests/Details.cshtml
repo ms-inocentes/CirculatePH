@@ -8,7 +8,7 @@
 <div class="card-plain">
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h1 class="page-title mb-0">Request #@Model.Id</h1>
-        <span class="pill @(Model.Urgency == "Emergency" ? "pill-warn" : "pill-muted")">@Model.Urgency</span>
+        <span class="pill @(Model.Urgency == "Emergency" ? "pill-danger" : "pill-muted")">@Model.Urgency</span>
     </div>
     <p class="page-sub mb-3">Status: <strong>@Model.Status</strong> &middot; @Model.VerificationTag</p>
 
@@ -30,6 +30,14 @@
 
         <dt class="col-5">Alerted Banks</dt>
         <dd class="col-7">@Model.AlertedBanksCount verified blood bank(s)</dd>
+
+        @if (!string.IsNullOrEmpty(Model.MedicalCertFileName))
+        {
+            <dt class="col-5">Medical Proof</dt>
+            <dd class="col-7">
+                <a href="~/uploads/proofs/@Model.MedicalCertFileName" target="_blank" rel="noopener">View Uploaded File</a>
+            </dd>
+        }
     </dl>
 
     <div class="mt-4 pt-3 border-top d-flex gap-2">

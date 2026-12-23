@@ -116,7 +116,7 @@ public class RequestsController : Controller
             return View(form);
         }
 
-        string? proofFileName = null;
+        string? certFileName = null;
         if (form.MedicalProof != null && form.MedicalProof.Length > 0)
         {
             var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".pdf" };
@@ -139,8 +139,8 @@ public class RequestsController : Controller
             var uploadsDir = Path.Combine(webRoot, "uploads", "proofs");
             Directory.CreateDirectory(uploadsDir);
 
-            proofFileName = $"{Guid.NewGuid()}{ext}";
-            var filePath = Path.Combine(uploadsDir, proofFileName);
+            certFileName = $"{Guid.NewGuid()}{ext}";
+            var filePath = Path.Combine(uploadsDir, certFileName);
             using var stream = System.IO.File.Create(filePath);
             await form.MedicalProof.CopyToAsync(stream);
         }
@@ -161,7 +161,7 @@ public class RequestsController : Controller
             VerificationTag = "Pending",
             AlertedBanksCount = await _db.BloodBanks.CountAsync(b => b.IsVerified),
             CreatedAt = DateTime.Now,
-            MedicalProofFileName = proofFileName
+            MedicalCertFileName = certFileName
         };
 
         _db.BloodRequests.Add(request);

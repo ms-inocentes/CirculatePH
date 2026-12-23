@@ -4,34 +4,38 @@
 }
 
 <h1 class="page-title">Request Blood</h1>
-<p class="page-sub">We will alert nearby verified blood banks about your request.</p>
+<p class="page-sub">Fill in the details below to alert nearby verified blood banks.</p>
 
-<form asp-action="Create" method="post" enctype="multipart/form-data" class="form-card" id="requestForm"
-      data-my-name="@ViewData["MyName"]" data-my-birth="@ViewData["MyBirth"]"
-      data-my-blood="@ViewData["MyBlood"]" data-my-location="@ViewData["MyLocation"]">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-<p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <p class="text-muted small mb-3">Fields marked <span class="text-danger">*</span> are required.</p>
+
+    <div class="role-toggle mb-3" role="radiogroup" aria-label="Request For">
+        <label class="role-option">
+            <input type="radio" name="RequestFor" value="For Myself" checked="@(Model.RequestFor == "For Myself")" />
+            <span>For Myself</span>
+        </label>
+        <label class="role-option">
+            <input type="radio" name="RequestFor" value="For Someone Else" checked="@(Model.RequestFor == "For Someone Else")" />
+            <span>For Someone Else</span>
+        </label>
+    </div>
+
     <div class="row g-3">
         <div class="col-12">
-            <label asp-for="RequestFor" class="form-label required">Who is this for?</label>
-            <select asp-for="RequestFor" aria-required="true" class="form-select" id="RequestFor">
-                <option value="For Myself">For Myself</option>
-                <option value="For Someone Else">For Someone Else</option>
-            </select>
-            <span asp-validation-for="RequestFor" class="text-danger"></span>
-        </div>
-        <div class="col-12">
-            <label asp-for="PatientName" class="form-label required">Patient Name</label>
-            <input asp-for="PatientName" placeholder="Full name of the patient" aria-required="true" class="form-control" />
+            <label asp-for="PatientName" class="form-label">Patient Name <span class="text-danger">*</span></label>
+            <input asp-for="PatientName" placeholder="e.g. Juan Dela Cruz" aria-required="true" class="form-control" />
             <span asp-validation-for="PatientName" class="text-danger"></span>
         </div>
+
         <div class="col-sm-6">
-            <label asp-for="BirthDate" class="form-label required">Patient Birth Date</label>
+            <label asp-for="BirthDate" class="form-label">Patient Birth Date <span class="text-danger">*</span></label>
             <input asp-for="BirthDate" aria-required="true" class="form-control" />
             <span asp-validation-for="BirthDate" class="text-danger"></span>
         </div>
+
         <div class="col-sm-6">
-            <label asp-for="BloodType" class="form-label required">Blood Type Needed</label>
+            <label asp-for="BloodType" class="form-label">Blood Type Needed <span class="text-danger">*</span></label>
             <select asp-for="BloodType" aria-required="true" class="form-select">
                 <option value="">Select Blood Type</option>
                 @foreach (var type in BloodTypes.All)
@@ -39,16 +43,18 @@
                     <option value="@type">@type</option>
                 }
             </select>
-            <span asp-validation-for="BloodType" class="text-danger"></span>
             <div class="form-hint">Blood banks need this to match stock. Not sure? Ask the hospital or doctor.</div>
+            <span asp-validation-for="BloodType" class="text-danger"></span>
         </div>
+
         <div class="col-sm-6">
-            <label asp-for="UnitsNeeded" class="form-label required">Units Needed</label>
-            <input asp-for="UnitsNeeded" placeholder="1 to 20" aria-required="true" type="number" min="1" max="20" class="form-control" />
+            <label asp-for="UnitsNeeded" class="form-label">Units Needed <span class="text-danger">*</span></label>
+            <input asp-for="UnitsNeeded" type="number" min="1" max="20" aria-required="true" class="form-control" />
             <span asp-validation-for="UnitsNeeded" class="text-danger"></span>
         </div>
+
         <div class="col-sm-6">
-            <label asp-for="Urgency" class="form-label required">Urgency</label>
+            <label asp-for="Urgency" class="form-label">Urgency <span class="text-danger">*</span></label>
             <select asp-for="Urgency" aria-required="true" class="form-select">
                 <option value="Emergency">Emergency</option>
                 <option value="Within 24 h">Within 24 hours</option>
@@ -56,77 +62,59 @@
             </select>
             <span asp-validation-for="Urgency" class="text-danger"></span>
         </div>
+
         <div class="col-sm-6">
             <label asp-for="NeededBy" class="form-label">Needed By</label>
             <input asp-for="NeededBy" class="form-control" />
             <span asp-validation-for="NeededBy" class="text-danger"></span>
         </div>
+
+        <div class="col-sm-6">
+            <label asp-for="MedicalProof" class="form-label">Medical Certificate / Proof <span class="text-danger">*</span></label>
+            <input asp-for="MedicalProof" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-required="true" />
+            <div class="form-hint">Upload a clear scan or photo (JPG, PNG, WebP, or PDF, up to 5 MB).</div>
+            <span asp-validation-for="MedicalProof" class="text-danger"></span>
+        </div>
+
         <div class="col-12">
-            <label asp-for="Location" class="form-label required">Hospital or Location</label>
-            <input asp-for="Location" placeholder="e.g. PGH, Taft Ave, Manila" aria-required="true" class="form-control" />
+            <label asp-for="Location" class="form-label">Hospital or Location <span class="text-danger">*</span></label>
+            <input asp-for="Location" placeholder="e.g. East Avenue Medical Center, Quezon City" aria-required="true" class="form-control" />
             <span asp-validation-for="Location" class="text-danger"></span>
         </div>
+
         <div class="col-12">
-            <label asp-for="ContactNumber" class="form-label required">Contact Number</label>
-            <input asp-for="ContactNumber" placeholder="e.g. 0917 123 4567" aria-required="true" type="tel" class="form-control" />
+            <label asp-for="ContactNumber" class="form-label">Contact Number <span class="text-danger">*</span></label>
+            <input asp-for="ContactNumber" type="tel" placeholder="e.g. 0917 123 4567" aria-required="true" class="form-control" />
             <span asp-validation-for="ContactNumber" class="text-danger"></span>
         </div>
     </div>
+
     <div class="d-flex gap-2 mt-4">
-        <button type="submit" class="btn btn-red" id="submitRequest">Send Request</button>
-        <a class="btn btn-outline-red" asp-action="Index">Cancel</a>
-    </div>
-    <div class="mb-3">
-        <label asp-for="MedicalProof" class="form-label">Medical Certificate / Proof <span class="text-danger">*</span></label>
-        <input asp-for="MedicalProof" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" aria-required="true" />
-        <div class="form-text">Upload a clear scan or photo (JPG, PNG, WebP, or PDF, up to 5 MB).</div>
-        <span asp-validation-for="MedicalProof" class="text-danger"></span>
+        <button type="submit" class="btn btn-red">Send Request</button>
+        <a asp-action="Index" class="btn btn-outline-red">Cancel</a>
     </div>
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // "For Myself" is pre-filled based on profile details; "For Someone Else" starts blank and only the contact number stays.
         (function () {
-            var form = document.getElementById('requestForm');
-            var who = document.getElementById('RequestFor');
-            if (!form || !who) return;
-
-            var map = {
-                PatientName: 'myName',
-                BirthDate: 'myBirth',
-                BloodType: 'myBlood',
-                Location: 'myLocation'
+            var my = {
+                name: '@Html.Raw(ViewData["MyName"])',
+                birth: '@Html.Raw(ViewData["MyBirth"])',
+                blood: '@Html.Raw(ViewData["MyBlood"])',
+                location: '@Html.Raw(ViewData["MyLocation"])'
             };
 
-            who.addEventListener('change', function () {
-                var own = who.value === 'For Myself';
-                Object.keys(map).forEach(function (id) {
-                    var field = document.getElementById(id);
-                    if (field) field.value = own ? (form.dataset[map[id]] || '') : '';
+            document.querySelectorAll('input[name="RequestFor"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    var myself = this.value === 'For Myself';
+                    document.getElementById('PatientName').value = myself ? my.name : '';
+                    document.getElementById('BirthDate').value = myself ? my.birth : '';
+                    document.getElementById('BloodType').value = myself ? my.blood : '';
+                    document.getElementById('Location').value = myself ? my.location : '';
                 });
             });
-        })();
-
-        // Submit button turns dark crimson for emergency requests.
-        (function () {
-            var urgency = document.getElementById('Urgency');
-            var button = document.getElementById('submitRequest');
-            if (!urgency || !button) return;
-
-            var neededLabel = document.querySelector('label[for="NeededBy"]');
-
-            function sync() {
-                neededLabel.classList.toggle('required', urgency.value === 'Scheduled');
-                var emergency = urgency.value === 'Emergency';
-                button.classList.toggle('btn-emergency', emergency);
-                button.classList.toggle('btn-red', !emergency);
-                button.textContent = emergency ? 'Send Emergency Request' : 'Send Request';
-            }
-
-            urgency.addEventListener('change', sync);
-            sync();
         })();
     </script>
 }
