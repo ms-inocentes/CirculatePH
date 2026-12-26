@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../CirculatePH.Tests/CirculatePH.Tests.csproj" />
+  <Project Path="CirculatePH.csproj" />
+</Solution>

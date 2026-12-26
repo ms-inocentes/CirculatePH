@@ -1,0 +1,50 @@
+@model BloodRequest
+@{
+    ViewData["Title"] = $"Request #{Model.Id}";
+}
+
+<a asp-action="Index" class="btn btn-outline-red btn-sm mb-3">&larr; Back to My Requests</a>
+
+<div class="card-plain">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h1 class="page-title mb-0">Request #@Model.Id</h1>
+        <span class="pill @(Model.Urgency == "Emergency" ? "pill-danger" : "pill-muted")">@Model.Urgency</span>
+    </div>
+    <p class="page-sub mb-3">Status: <strong>@Model.Status</strong> &middot; @Model.VerificationTag</p>
+
+    <dl class="row mb-0">
+        <dt class="col-5">Patient Name</dt>
+        <dd class="col-7">@Model.PatientName</dd>
+
+        <dt class="col-5">Blood Type</dt>
+        <dd class="col-7">@Model.BloodType</dd>
+
+        <dt class="col-5">Units Needed</dt>
+        <dd class="col-7">@Model.UnitsNeeded</dd>
+
+        <dt class="col-5">Location</dt>
+        <dd class="col-7">@Model.Location</dd>
+
+        <dt class="col-5">Contact Number</dt>
+        <dd class="col-7">@Model.ContactNumber</dd>
+
+        <dt class="col-5">Alerted Banks</dt>
+        <dd class="col-7">@Model.AlertedBanksCount verified blood bank(s)</dd>
+
+        @if (!string.IsNullOrEmpty(Model.MedicalCertFileName))
+        {
+            <dt class="col-5">Medical Proof</dt>
+            <dd class="col-7">
+                <a href="~/uploads/proofs/@Model.MedicalCertFileName" target="_blank" rel="noopener">View Uploaded File</a>
+            </dd>
+        }
+    </dl>
+
+    <div class="mt-4 pt-3 border-top d-flex gap-2">
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('Are you sure you want to delete this request?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete Request</button>
+        </form>
+    </div>
+</div>

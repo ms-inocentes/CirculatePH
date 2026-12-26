@@ -480,3 +480,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# CirculatePH local SQLite database
+*.db
+*.db-shm
+*.db-wal
+CirculatePH/wwwroot/uploads/

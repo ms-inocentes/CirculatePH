@@ -1,0 +1,116 @@
+@model AdminRequestsViewModel
+@{
+    ViewData["Title"] = "Requests";
+}
+
+<h1 class="page-title">Blood Requests</h1>
+<p class="page-sub">Check that requests are genuine before they go out to blood banks.</p>
+
+<partial name="_Flash" />
+
+<div class="filter-tabs" role="tablist">
+    <a class="filter-tab @(Model.Filter == "pending" ? "active" : "")" asp-action="Requests" asp-route-filter="pending">To Verify</a>
+    <a class="filter-tab @(Model.Filter == "verified" ? "active" : "")" asp-action="Requests" asp-route-filter="verified">Verified</a>
+    <a class="filter-tab @(Model.Filter == "rejected" ? "active" : "")" asp-action="Requests" asp-route-filter="rejected">Rejected</a>
+    <a class="filter-tab @(Model.Filter == "all" ? "active" : "")" asp-action="Requests" asp-route-filter="all">All</a>
+</div>
+
+@if (!Model.Requests.Any())
+{
+    <div class="empty-state">No requests in this list.</div>
+}
+
+@foreach (var r in Model.Requests)
+{
+    var unitLabel = r.UnitsNeeded == 1 ? "unit" : "units";
+    <div class="request-card">
+        <div class="request-row request-row-flat">
+            <div class="request-main">
+                <span class="request-blood">@r.BloodType</span>
+                <div>
+                    <p class="request-title">
+                        <a asp-action="RequestDetails" asp-route-id="@r.Id" asp-route-filter="@Model.Filter" class="text-decoration-none text-reset">@r.PatientName</a>
+                        @if (r.Urgency == "Emergency" && r.Status == "Active")
+                        {
+                            <span class="pill pill-danger ms-1">Emergency</span>
+                        }
+                    </p>
+                    <div class="bank-meta">
+                        @(r.BirthDate.HasValue ? $"Age {r.Age} · " : "")@r.UnitsNeeded @unitLabel &middot; @r.Location
+                    </div>
+                    <div class="bank-meta">
+                        @r.RequestFor &middot; @r.Urgency
+                        @if (r.NeededBy.HasValue)
+                        {
+                            <span> &middot; Needed by @r.NeededBy.Value.ToString("MMM d, yyyy")</span>
+                        }
+                    </div>
+                    <div class="bank-meta">
+                        Sent @r.CreatedAt.ToString("MMM d, yyyy h:mm tt")
+                        @if (!string.IsNullOrWhiteSpace(r.ContactNumber))
+                        {
+                            <span> &middot; Contact: @r.ContactNumber</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(r.DeclineReason))
+                    {
+                        <div class="bank-meta decline-reason">Reason given: @r.DeclineReason</div>
+                    }
+                </div>
+            </div>
+            <div class="text-end">
+                <div class="mb-1">
+                    <span class="pill @(r.VerificationTag == "Verified" ? "pill-ok" : r.VerificationTag == "Rejected" ? "pill-danger" : "pill-warn")">@r.VerificationTag</span>
+                </div>
+                <span class="badge-status status-@r.Status.ToLowerInvariant()">@r.Status</span>
+            </div>
+        </div>
+
+        <div class="request-actions">
+            <a asp-action="RequestDetails" asp-route-id="@r.Id" asp-route-filter="@Model.Filter" class="btn btn-outline-red btn-sm">Review</a>
+
+            @if (r.VerificationTag != "Verified" && r.Status != "Past")
+            {
+                <form asp-action="ReviewRequest" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <input type="hidden" name="decision" value="verify" />
+                    <input type="hidden" name="filter" value="@Model.Filter" />
+                    <button type="submit" class="btn btn-red btn-sm">Verify</button>
+                </form>
+            }
+
+            @if (r.VerificationTag != "Rejected" && r.Status != "Past")
+            {
+                <details class="reject-box">
+                    <summary class="btn btn-outline-red btn-sm">Reject</summary>
+                    <form asp-action="ReviewRequest" method="post" class="reject-form">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <input type="hidden" name="decision" value="reject" />
+                        <input type="hidden" name="filter" value="@Model.Filter" />
+                        <input class="form-control form-control-sm" name="reason" maxlength="200" placeholder="Reason shown to the requester (optional)" aria-label="Reason for rejecting" />
+                        <button type="submit" class="btn btn-red btn-sm">Confirm Reject</button>
+                    </form>
+                </details>
+            }
+
+            @if (r.VerificationTag != "Pending" && r.Status != "Past")
+            {
+                <form asp-action="ReviewRequest" method="post" class="inline-form">
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <input type="hidden" name="decision" value="reset" />
+                    <input type="hidden" name="filter" value="@Model.Filter" />
+                    <button type="submit" class="btn btn-outline-red btn-sm">Back to Pending</button>
+                </form>
+            }
+
+            @if (r.Status == "Active" || r.Status == "Matched")
+            {
+                <form asp-action="CloseRequest" method="post" class="inline-form" onsubmit="return confirm('Close this request? It will be moved to Past.');">
+                    <input type="hidden" name="id" value="@r.Id" />
+                    <input type="hidden" name="filter" value="@Model.Filter" />
+                    <button type="submit" class="btn btn-outline-red btn-sm">Close</button>
+                </form>
+            }
+        </div>
+    </div>
+}

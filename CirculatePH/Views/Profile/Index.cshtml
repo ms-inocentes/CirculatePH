@@ -1,0 +1,86 @@
+@model ProfilePageViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<h1 class="page-title">Profile</h1>
+<p class="page-sub">Keep your details up to date so blood banks can reach you.</p>
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-ok" role="alert">@message</div>
+}
+
+<partial name="_LocationPrompt" model="Model.HasLocation" />
+
+<form asp-action="Index" method="post" class="form-card">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<p class="required-note">Fields marked <span aria-hidden="true">*</span> are required.</p>
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Form.FullName" class="form-label required">Full Name</label>
+            <input asp-for="Form.FullName" placeholder="e.g. Juan Dela Cruz" aria-required="true" class="form-control" />
+            <span asp-validation-for="Form.FullName" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Email Address</label>
+            <input class="form-control" value="@Model.EmailAddress" disabled />
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Form.ContactNumber" class="form-label required">Contact Number</label>
+            <input asp-for="Form.ContactNumber" placeholder="e.g. 0917 123 4567" aria-required="true" type="tel" class="form-control" />
+            <span asp-validation-for="Form.ContactNumber" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Form.BirthDate" class="form-label">Birth Date</label>
+            <input asp-for="Form.BirthDate" class="form-control" />
+            <span asp-validation-for="Form.BirthDate" class="text-danger"></span>
+            @if (Model.Age > 0)
+            {
+                <div class="form-hint">Age: @Model.Age</div>
+            }
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Form.Location" class="form-label">Location</label>
+            <input asp-for="Form.Location" placeholder="e.g. Ermita, Manila" class="form-control" />
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Form.BloodType" class="form-label">Blood Type</label>
+            <select asp-for="Form.BloodType" class="form-select">
+                <option value="">Unknown</option>
+                @foreach (var type in BloodTypes.All)
+                {
+                    <option value="@type">@type</option>
+                }
+            </select>
+            <span asp-validation-for="Form.BloodType" class="text-danger"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-red mt-4">Save Changes</button>
+</form>
+
+<div class="section-head">
+    <h2>Donation History</h2>
+</div>
+
+@if (!Model.History.Any())
+{
+    <div class="empty-state">No donations recorded yet.</div>
+}
+else
+{
+    foreach (var item in Model.History)
+    {
+        <div class="request-row">
+            <div>
+                <p class="request-title">@item.BloodBankName</p>
+                <div class="bank-meta">@item.Date.ToString("MMM d, yyyy")</div>
+            </div>
+            <span class="badge-status status-matched">@item.Status</span>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

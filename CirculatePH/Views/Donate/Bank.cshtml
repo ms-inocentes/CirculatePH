@@ -1,0 +1,28 @@
+@model BloodBankCenter
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<a asp-action="Index" class="btn btn-outline-red btn-sm mb-3">&larr; Back to Donate</a>
+
+<div class="card-plain">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h1 class="page-title mb-0">@Model.Name</h1>
+        @if (Model.IsVerified)
+        {
+            <span class="pill pill-ok">Verified</span>
+        }
+    </div>
+    <p class="page-sub mb-3">@Model.Classification</p>
+
+    <dl class="row mb-0">
+        <dt class="col-4">Address</dt>
+        <dd class="col-8">@Model.Address</dd>
+
+        <dt class="col-4">Hotline</dt>
+        <dd class="col-8">@Model.Hotline</dd>
+
+        <dt class="col-4">Email</dt>
+        <dd class="col-8">@Model.EmailAddress</dd>
+    </dl>
+</div>

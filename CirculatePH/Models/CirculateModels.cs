@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CirculatePH.Models
 {
@@ -24,8 +25,13 @@ namespace CirculatePH.Models
 
         [Required(ErrorMessage = "This field is required.")]
         [DataType(DataType.Password)]
-        [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
         public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "This field is required.")]
+        [DataType(DataType.Password)]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "This field is required.")]
         public string ContactNumber { get; set; } = string.Empty;
@@ -37,15 +43,28 @@ namespace CirculatePH.Models
         public string BloodType { get; set; } = string.Empty;
         public string? ProfilePictureFileName { get; set; }
 
+        // Admin sign-up only: must match the access code set by the site owner
+        // ("AdminSignUp:AccessCode" in configuration). Never stored.
+        [DataType(DataType.Password)]
+        public string? AdminAccessCode { get; set; }
+
         // Blood Bank Fields
         public string Classification { get; set; } = string.Empty; // Hospital, Public blood bank, Private blood bank, Mobile
         public string Address { get; set; } = string.Empty;
         public string? LogoFileName { get; set; }
+
+        // Optional logo picked on the sign-up form (blood banks only). Saved by the
+        // controller, which stores the generated file name in LogoFileName.
+        [NotMapped]
+        public Microsoft.AspNetCore.Http.IFormFile? Logo { get; set; }
     }
 
     public class BloodRequest
     {
         public int Id { get; set; }
+
+        // The user who sent the request
+        public string? RequesterId { get; set; }
 
         [Required(ErrorMessage = "This field is required.")]
         public string PatientName { get; set; } = string.Empty;
@@ -71,7 +90,7 @@ namespace CirculatePH.Models
         public string BloodType { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "This field is required.")]
-        [Range(1, 20, ErrorMessage = "Enter a valid number of units (1–20).")]
+        [Range(1, 20, ErrorMessage = "Enter a valid number of units (1â€“20).")]
         public int UnitsNeeded { get; set; } = 1;
 
         [Required(ErrorMessage = "This field is required.")]
@@ -92,7 +111,13 @@ namespace CirculatePH.Models
         public bool IsPublished { get; set; }
         public int AlertedBanksCount { get; set; } = 0;
 
+        [NotMapped]
         public double? DistanceFromUserKm { get; set; }
+
+        // The date the blood is needed by (defaults from urgency when left blank)
+        [DataType(DataType.Date)]
+        public DateTime? NeededBy { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 
@@ -140,7 +165,7 @@ namespace CirculatePH.Models
             else if (Age < 16 || Age > 65)
                 reasons.Add("Age must be between 16 and 65 years old.");
             else if (Age < 18)
-                reasons.Add("Note: Minors (16–17) require parental consent.");
+                reasons.Add("Note: Minors (16â€“17) require parental consent.");
 
             if (!WeightKg.HasValue || WeightKg.Value < 50)
                 reasons.Add("Weight must be at least 50 kg.");
@@ -165,6 +190,7 @@ namespace CirculatePH.Models
 
     public class InventoryItem
     {
+        public int Id { get; set; }
         public string BloodType { get; set; } = string.Empty;
         public int Units { get; set; }
 
@@ -176,6 +202,9 @@ namespace CirculatePH.Models
     public class BloodBankCenter
     {
         public int Id { get; set; }
+
+        // The blood bank account that manages this center (null for sample centers)
+        public string? OwnerUserId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Classification { get; set; } = string.Empty; // Hospital, Public blood bank, Private blood bank, Mobile
         public string Address { get; set; } = string.Empty;
@@ -183,9 +212,15 @@ namespace CirculatePH.Models
         public string EmailAddress { get; set; } = string.Empty;
         public string? LogoFileName { get; set; }
 
+        // 0, 0 means "location not set yet"
         public double Latitude { get; set; }
         public double Longitude { get; set; }
+
+        // Worked out per user from their saved location; never stored.
+        [NotMapped]
         public double? DistanceFromUserKm { get; set; }
+
+        public bool HasCoordinates => Latitude != 0 || Longitude != 0;
 
         public bool IsVerified { get; set; }
         public bool IsInPhList { get; set; } = true;
@@ -222,6 +257,8 @@ namespace CirculatePH.Models
 
     public class DonationHistoryItem
     {
+        public int Id { get; set; }
+        public string UserId { get; set; } = string.Empty;
         public string BloodBankName { get; set; } = string.Empty;
         public DateTime Date { get; set; }
         public string Status { get; set; } = "Completed";

@@ -1,8 +1,77 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-ok" role="alert">@message</div>
+}
+
+<section class="hero">
+    <p class="eyebrow">Welcome Back</p>
+    <h1>Hi, @Model.FirstName</h1>
+    <p>Request blood for yourself or someone you care about, or help someone in need by donating.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light" asp-controller="Requests" asp-action="Create">Request Blood</a>
+        <a class="btn btn-outline-light" asp-controller="Donate" asp-action="Index">I Want to Donate</a>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-sm-6">
+        <div class="card-plain">
+            <div class="bank-meta mb-1">Donor status</div>
+            <span class="pill @Model.EligibilityClass">@Model.EligibilityLabel</span>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="card-plain">
+            <div class="bank-meta mb-1">Active requests</div>
+            <strong>@Model.ActiveRequestCount</strong>
+        </div>
+    </div>
 </div>
+
+<div class="section-head">
+    <h2>Recent Requests</h2>
+    <a asp-controller="Requests" asp-action="Index">View All</a>
+</div>
+
+@if (!Model.RecentRequests.Any())
+{
+    <div class="empty-state">You haven't requested blood yet.</div>
+}
+else
+{
+    foreach (var r in Model.RecentRequests)
+    {
+        <div class="request-row">
+            <div class="request-main">
+                <span class="request-blood">@r.BloodType</span>
+                <div>
+                    <p class="request-title">@r.PatientName</p>
+                    <div class="bank-meta">@r.Location &middot; @r.Urgency</div>
+                </div>
+            </div>
+            <span class="badge-status status-@r.Status.ToLowerInvariant()">@r.Status</span>
+        </div>
+    }
+}
+
+<div class="section-head">
+    <h2>Blood Banks Near You</h2>
+    <a asp-controller="Donate" asp-action="Index">Donate</a>
+</div>
+
+<partial name="_LocationPrompt" model="Model.HasLocation" />
+
+@if (Model.NoneInRadius)
+{
+    <div class="alert alert-low" role="status">No verified blood banks are within 5 km of you. Here are the nearest ones.</div>
+}
+
+@foreach (var bank in Model.Banks)
+{
+    <partial name="_BankCard" model="bank" />
+}

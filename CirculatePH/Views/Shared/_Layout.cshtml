@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,39 +10,139 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CirculatePH.styles.css" asp-append-version="true" />
 </head>
+@{
+    ApplicationUser? me = User.Identity?.IsAuthenticated == true ? await UserManager.GetUserAsync(User) : null;
+    var isAdmin = User.IsInRole("Admin");
+    var isBloodBank = User.IsInRole("BloodBank");
+    var roleLabel = isAdmin ? "Administrator" : (isBloodBank ? "Blood Bank" : "Donor / Requester");
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    string Active(string controllerName) =>
+        string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+    string ActiveAction(string controllerName, string actionName) =>
+        string.Equals(currentController, controllerName, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(currentAction, actionName, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CirculatePH</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    @if (me == null)
+    {
+        <main class="public-shell" role="main">
+            <a class="brand public-brand" asp-controller="Home" asp-action="Index">
+                <svg class="ico brand-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.5 12 2.5z" /></svg>
+                <span class="brand-text">CirculatePH</span>
+            </a>
             @RenderBody()
+            <footer class="content-footer text-center">
+                &copy; 2026 CirculatePH &middot; <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </footer>
         </main>
-    </div>
+    }
+    else
+    {
+        <header class="topbar">
+            <button type="button" class="topbar-btn" data-sidebar-toggle aria-label="Open menu" aria-controls="sidebar">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <span class="brand-text">CirculatePH</span>
+            <span class="avatar avatar-sm" aria-hidden="true">@me.Initials</span>
+        </header>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CirculatePH - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar-head">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <svg class="ico brand-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.5 12 2.5z" /></svg>
+                    <span class="brand-text">CirculatePH</span>
+                </a>
+                <button type="button" class="sidebar-close" data-sidebar-toggle aria-label="Close menu">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+            </div>
+
+            @if (isAdmin || isBloodBank)
+            {
+                <div class="account">
+                    <span class="avatar" aria-hidden="true">@me.Initials</span>
+                    <span class="account-text">
+                        <span class="account-name">@me.FullName</span>
+                        <span class="account-role">@roleLabel</span>
+                    </span>
+                </div>
+            }
+            else
+            {
+                <a class="account" asp-controller="Profile" asp-action="Index" title="View profile">
+                    <span class="avatar" aria-hidden="true">@me.Initials</span>
+                    <span class="account-text">
+                        <span class="account-name">@me.FullName</span>
+                        <span class="account-role">@roleLabel</span>
+                    </span>
+                </a>
+            }
+
+            <nav class="sidebar-nav">
+                @if (isAdmin)
+                {
+                    <a class="nav-item-link @ActiveAction("Admin", "Index")" asp-controller="Admin" asp-action="Index">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+                        Dashboard
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Banks")" asp-controller="Admin" asp-action="Banks">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></svg>
+                        Blood Banks
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Requests")" asp-controller="Admin" asp-action="Requests">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+                        Requests
+                    </a>
+                    <a class="nav-item-link @ActiveAction("Admin", "Users")" asp-controller="Admin" asp-action="Users">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5.2" /></svg>
+                        Users
+                    </a>
+                }
+                else if (isBloodBank)
+                {
+                    <a class="nav-item-link @Active("BloodBank")" asp-controller="BloodBank" asp-action="Index">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+                        Dashboard
+                    </a>
+                }
+                else
+                {
+                    <a class="nav-item-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+                        Home
+                    </a>
+                    <a class="nav-item-link @Active("Requests")" asp-controller="Requests" asp-action="Index">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></svg>
+                        My Requests
+                    </a>
+                    <a class="nav-item-link @Active("Donate")" asp-controller="Donate" asp-action="Index">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /></svg>
+                        Donate
+                    </a>
+                }
+            </nav>
+
+            <div class="sidebar-foot">
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="nav-item-link logout">
+                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                        Log Out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="content" role="main">
+            @RenderBody()
+            <footer class="content-footer">
+                &copy; 2026 CirculatePH &middot; <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            </footer>
+        </main>
+    }
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

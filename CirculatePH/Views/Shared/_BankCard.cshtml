@@ -1,0 +1,35 @@
+@model BloodBankCenter
+
+<div class="bank-card">
+    <div class="bank-card-top">
+        <div class="bank-card-id">
+            @if (!string.IsNullOrEmpty(Model.LogoFileName))
+            {
+                <img class="bank-logo" src="~/uploads/logos/@Model.LogoFileName" alt="" />
+            }
+            <div>
+                <p class="bank-name">
+                    @Model.Name
+                    @if (Model.IsVerified)
+                    {
+                        <span class="pill pill-ok ms-1">Verified</span>
+                    }
+                </p>
+                <div class="bank-meta">@Model.Classification &middot; @Model.Address</div>
+            </div>
+        </div>
+        @if (Model.DistanceFromUserKm.HasValue)
+        {
+            <div class="bank-distance">@Model.DistanceFromUserKm.Value.ToString("0.0") km</div>
+        }
+    </div>
+    @if (Model.Inventory.Any())
+    {
+        <div class="stock" aria-label="Blood stock by type">
+            @foreach (var item in Model.Inventory)
+            {
+                <span class="badge-status @item.BadgeClass" title="@item.Units units, @item.Status"><strong>@item.BloodType</strong> @item.Units</span>
+            }
+        </div>
+    }
+</div>
